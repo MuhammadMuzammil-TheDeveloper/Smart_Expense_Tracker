@@ -15,8 +15,8 @@ const buildMonths = (months, sums) =>
     return { month, income, expense, balance: roundMoney(income - expense) };
   });
 
-// Spending per category, largest first. "percent" is the share of all spending.
-const buildCategories = (sums, categories, totalExpense) =>
+// The sums per category, largest first. "percent" is the share of the given total.
+export const rankCategories = (sums, categories, totalAmount) =>
   sums
     .map(({ _id, total, count }) => {
       const category = categories.find(({ id }) => id === String(_id));
@@ -27,7 +27,7 @@ const buildCategories = (sums, categories, totalExpense) =>
         icon: category?.icon ?? 'tag',
         amount,
         count,
-        percent: Math.round((amount / totalExpense) * 1000) / 10,
+        percent: Math.round((amount / totalAmount) * 1000) / 10,
       };
     })
     .sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name));
@@ -50,6 +50,6 @@ export const getAnalytics = async (userId, { from, to }) => {
     to,
     summary: { income, expense, balance: roundMoney(income - expense) },
     months,
-    categories: buildCategories(categorySums, categories, expense),
+    categories: rankCategories(categorySums, categories, expense),
   };
 };

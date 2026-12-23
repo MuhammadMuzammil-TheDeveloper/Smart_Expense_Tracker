@@ -1,7 +1,8 @@
-import { ChevronLeft, ChevronRight, Copy, Plus } from 'lucide-react';
+import { Copy, Plus } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import Message from '../../../components/Message.jsx';
+import MonthPicker from '../../../components/MonthPicker.jsx';
 import Toast from '../../../components/Toast.jsx';
 import { addMonths, formatMonth, getCurrentMonth } from '../../../utils/dates.js';
 import { formatMoney } from '../../../utils/formatMoney.js';
@@ -12,39 +13,6 @@ import { useBudgets } from '../hooks/useBudgets.js';
 import { copyPreviousMonth } from '../services/budgetService.js';
 
 const VALID_MONTH = /^20\d{2}-(0[1-9]|1[0-2])$/;
-
-const MonthPicker = ({ month, onChange }) => (
-  <div className="flex items-center gap-1">
-    <button
-      type="button"
-      onClick={() => onChange(addMonths(month, -1))}
-      aria-label="Previous month"
-      className="icon-button"
-    >
-      <ChevronLeft aria-hidden="true" className="size-6" />
-    </button>
-    <h2 aria-live="polite" className="min-w-44 text-center text-xl font-bold">
-      {formatMonth(month)}
-    </h2>
-    <button
-      type="button"
-      onClick={() => onChange(addMonths(month, 1))}
-      aria-label="Next month"
-      className="icon-button"
-    >
-      <ChevronRight aria-hidden="true" className="size-6" />
-    </button>
-    {month !== getCurrentMonth() && (
-      <button
-        type="button"
-        onClick={() => onChange(getCurrentMonth())}
-        className="text-link ml-2 cursor-pointer"
-      >
-        This month
-      </button>
-    )}
-  </div>
-);
 
 const BudgetSummary = ({ summary: { limitAmount, spent, remaining } }) => (
   <dl className="brand-panel grid grid-cols-2 gap-x-6 gap-y-4 rounded-2xl p-5 sm:grid-cols-[1.4fr_1fr_1fr] sm:items-end sm:p-7">

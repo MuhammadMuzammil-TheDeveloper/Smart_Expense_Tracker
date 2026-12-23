@@ -9,6 +9,7 @@ import ResetPasswordPage from '../features/auth/pages/ResetPasswordPage.jsx';
 import BudgetsPage from '../features/budgets/pages/BudgetsPage.jsx';
 import CategoriesPage from '../features/categories/pages/CategoriesPage.jsx';
 import GoalsPage from '../features/goals/pages/GoalsPage.jsx';
+import ReportsPage from '../features/reports/pages/ReportsPage.jsx';
 import TransactionsPage from '../features/transactions/pages/TransactionsPage.jsx';
 import AppLayout from '../layouts/AppLayout.jsx';
 import AuthLayout from '../layouts/AuthLayout.jsx';
@@ -52,7 +53,7 @@ export const router = createBrowserRouter([
     element: <RequireAuth />,
     children: [
       {
-        // Future private pages (reports, admin, ...) go in here.
+        // Future private pages (admin, ...) go in here.
         element: <AppLayout />,
         children: [
           { path: '/overview', element: <OverviewPage /> },
@@ -67,6 +68,7 @@ export const router = createBrowserRouter([
               </Suspense>
             ),
           },
+          { path: '/reports', element: <ReportsPage /> },
           { path: '/categories', element: <CategoriesPage /> },
           { path: '/account', element: <AccountPage /> },
         ],

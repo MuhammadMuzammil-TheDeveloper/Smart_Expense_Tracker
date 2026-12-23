@@ -2,7 +2,12 @@ import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import Message from '../../../components/Message.jsx';
 import SelectField from '../../../components/SelectField.jsx';
-import { formatMonth, formatShortMonth, getCurrentMonth } from '../../../utils/dates.js';
+import {
+  formatMonth,
+  formatShortMonth,
+  getCurrentMonth,
+  getLastDayOfMonth,
+} from '../../../utils/dates.js';
 import BudgetOverview from '../../budgets/components/BudgetOverview.jsx';
 import { useBudgets } from '../../budgets/hooks/useBudgets.js';
 import TransactionSummary from '../../transactions/components/TransactionSummary.jsx';
@@ -41,6 +46,11 @@ const Charts = ({ data }) => {
     </>
   );
 };
+
+const getReportLink = ({ from, to }) =>
+  from === to
+    ? `/reports?month=${from}`
+    : `/reports?from=${from}-01&to=${getLastDayOfMonth(to)}`;
 
 const AnalyticsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -105,6 +115,14 @@ const AnalyticsPage = () => {
             <Charts data={data} />
           )}
         </div>
+      )}
+
+      {data && !isEmpty && !error && (
+        <p className="mt-6">
+          <Link to={getReportLink(data)} className="text-link">
+            Download a report of this period
+          </Link>
+        </p>
       )}
 
       {budgets.data && (

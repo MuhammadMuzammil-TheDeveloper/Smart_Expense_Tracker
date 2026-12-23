@@ -3,9 +3,9 @@
 A MERN web application for recording income and expenses, setting budgets and understanding spending.
 Web Engineering course project.
 
-**Current state: Phase 7, analytics.** The project foundation, authentication with USER/ADMIN roles,
-categories, income and expense records, monthly budgets with alerts, savings goals, and an analytics page
-with charts are in place. The remaining modules (reports, admin) are added one at a time in later phases.
+**Current state: Phase 8, reports.** The project foundation, authentication with USER/ADMIN roles,
+categories, income and expense records, monthly budgets with alerts, savings goals, an analytics page
+with charts, and PDF and CSV reports are in place. The remaining module (admin) is added in a later phase.
 
 ## Requirements
 
@@ -296,6 +296,24 @@ All endpoints need a token.
 - `categories` has the expense categories, largest first, with `amount`, `count` and `percent`
   (the share of all spending).
 - The charts are drawn with Recharts. That library loads only when the analytics page is opened.
+
+## Reports
+
+| Endpoint | Result |
+| --- | --- |
+| `GET /api/reports?month=2026-12` | `200`, the summary: totals, categories and budgets |
+| `GET /api/reports/pdf?month=2026-12` | `200`, a PDF file |
+| `GET /api/reports/csv?month=2026-12` | `200`, a CSV file |
+
+- All need a token. Instead of `month`, send `from=2026-12-01&to=2026-12-15`: both days are
+  included, 366 days at most.
+- The PDF has the totals, the categories and every transaction. A report of a whole month also has
+  the budgets.
+- The CSV has one row per transaction. A note that a spreadsheet would run as a formula starts with
+  an apostrophe.
+- A file has 5,000 transactions at most.
+- The PDF uses the Vazirmatn font (`backend/assets/fonts`, SIL Open Font License), because it has
+  Latin and Urdu letters.
 
 ## Automated tests
 

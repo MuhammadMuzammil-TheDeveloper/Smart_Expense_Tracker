@@ -5,6 +5,7 @@ import budgetRoutes from './budget.routes.js';
 import categoryRoutes from './category.routes.js';
 import goalRoutes from './goal.routes.js';
 import healthRoutes from './health.routes.js';
+import reportRoutes from './report.routes.js';
 import transactionRoutes from './transaction.routes.js';
 
 // All routes here are served under /api. Each future module adds one line.
@@ -17,5 +18,6 @@ router.use('/transactions', transactionRoutes);
 router.use('/budgets', budgetRoutes);
 router.use('/goals', goalRoutes);
 router.use('/analytics', analyticsRoutes);
+router.use('/reports', reportRoutes);
 
 export default router;

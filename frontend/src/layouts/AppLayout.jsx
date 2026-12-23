@@ -1,6 +1,7 @@
 import {
   ChartNoAxesColumn,
   CircleUserRound,
+  FileDown,
   Gauge,
   LayoutDashboard,
   LogOut,
@@ -15,7 +16,7 @@ import { useAuth } from '../features/auth/hooks/useAuth.js';
 import { useLogout } from '../features/auth/hooks/useLogout.js';
 
 // The sidebar shows all entries. On mobile the main ones are in the tab bar, which has room for
-// five, and the others are icons at the top.
+// five, and the others are icons at the top. Reports are reached from the overview and analytics.
 const navItems = [
   { to: '/overview', label: 'Overview', Icon: LayoutDashboard },
   { to: '/transactions', label: 'Transactions', Icon: ReceiptText },
@@ -23,6 +24,7 @@ const navItems = [
   { to: '/goals', label: 'Goals', Icon: Target },
   { to: '/analytics', label: 'Analytics', Icon: ChartNoAxesColumn },
 ];
+const reportsItem = { to: '/reports', label: 'Reports', Icon: FileDown };
 const secondaryItems = [
   { to: '/categories', label: 'Categories', Icon: Shapes },
   { to: '/account', label: 'Account', Icon: CircleUserRound },
@@ -39,7 +41,7 @@ const Sidebar = () => {
       </div>
 
       <nav aria-label="Main" className="mt-8 grid gap-1">
-        {[...navItems, ...secondaryItems].map(({ to, label, Icon }) => (
+        {[...navItems, reportsItem, ...secondaryItems].map(({ to, label, Icon }) => (
           <NavLink
             key={to}
             to={to}

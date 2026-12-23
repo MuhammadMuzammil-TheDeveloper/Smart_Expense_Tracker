@@ -47,6 +47,13 @@ export const findPage = (userId, filter, { sort, page, limit }) =>
     .limit(limit)
     .populate('categoryId', CATEGORY_FIELDS);
 
+// Everything that matches, oldest first. "lean" skips building full documents, for long lists.
+export const findAll = (userId, filter) =>
+  Transaction.find(buildQuery(userId, filter))
+    .sort(SORT_ORDERS.oldest)
+    .populate('categoryId', CATEGORY_FIELDS)
+    .lean();
+
 // Returns one entry per type: { _id: 'expense', total: 1250.5, count: 3 }
 export const sumByType = (userId, filter) =>
   Transaction.aggregate([
@@ -67,11 +74,14 @@ export const sumByMonth = (userId, { from, to }) =>
   ]);
 
 // Returns one entry per category: { _id: categoryId, total: 1250.5, count: 3 }
-export const sumExpensesByCategory = (userId, { from, to }) =>
+export const sumByCategory = (userId, { type, from, to }) =>
   Transaction.aggregate([
-    { $match: buildQuery(userId, { type: 'expense', from, to }) },
+    { $match: buildQuery(userId, { type, from, to }) },
     { $group: { _id: '$categoryId', total: { $sum: '$amount' }, count: { $sum: 1 } } },
   ]);
+
+export const sumExpensesByCategory = (userId, range) =>
+  sumByCategory(userId, { ...range, type: 'expense' });
 
 export const findOwnedById = (id, userId) =>
   Transaction.findOne({ _id: id, userId }).populate('categoryId', CATEGORY_FIELDS);

@@ -156,9 +156,14 @@ const OverviewPage = () => {
               <h2 id="month-heading" className="text-xl font-bold">
                 {formatMonth(getCurrentMonth())}
               </h2>
-              <Link to="/analytics" className="text-link">
-                See analytics
-              </Link>
+              <div className="flex gap-5">
+                <Link to="/reports" className="text-link">
+                  Download report
+                </Link>
+                <Link to="/analytics" className="text-link">
+                  See analytics
+                </Link>
+              </div>
             </div>
             <TransactionSummary summary={month.data.summary} />
           </section>

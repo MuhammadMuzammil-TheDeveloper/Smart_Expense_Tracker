@@ -22,12 +22,22 @@ export const setSessionExpiredHandler = (handler) => {
   onSessionExpired = handler;
 };
 
-// Successful calls return the API body: { success, message, data }.
+// When a file was requested, an error answer arrives as a file too, with the usual JSON inside.
+const readErrorBody = async (body) => {
+  if (!(body instanceof Blob)) return body;
+  try {
+    return JSON.parse(await body.text());
+  } catch {
+    return null;
+  }
+};
+
+// Successful calls return the API body: { success, message, data }, or a Blob for files.
 // Failed calls reject with one simple shape: { status, message, errors }.
 // "status" is null when no response arrived (backend offline, or blocked by CORS).
 apiClient.interceptors.response.use(
   (response) => response.data,
-  (error) => {
+  async (error) => {
     // Ignore late answers that belong to a token which has already been replaced.
     const token = tokenStorage.get();
     const isCurrentToken =
@@ -36,10 +46,11 @@ apiClient.interceptors.response.use(
       onSessionExpired();
     }
 
+    const body = await readErrorBody(error.response?.data);
     return Promise.reject({
       status: error.response?.status ?? null,
-      message: error.response?.data?.message ?? 'Could not reach the server',
-      errors: error.response?.data?.errors ?? [],
+      message: body?.message ?? 'Could not reach the server',
+      errors: body?.errors ?? [],
     });
   }
 );

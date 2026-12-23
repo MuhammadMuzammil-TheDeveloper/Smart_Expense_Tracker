@@ -82,6 +82,9 @@ describe('tokens', () => {
       '/budgets?month=2026-12',
       '/goals',
       '/analytics?from=2026-12&to=2026-12',
+      '/reports?month=2026-12',
+      '/reports/pdf?month=2026-12',
+      '/reports/csv?month=2026-12',
     ];
     for (const path of paths) expect((await api().get(path)).status).toBe(401);
   });
