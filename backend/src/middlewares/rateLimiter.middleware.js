@@ -16,7 +16,8 @@ const createLimiter = (limit, options = {}) =>
     ...options,
   });
 
-export const apiLimiter = createLimiter(300);
+// Generous, because one page view sends several requests and a household shares one address.
+export const apiLimiter = createLimiter(1500);
 
 // Slows down password guessing. Successful requests are not counted.
 export const credentialsLimiter = createLimiter(20, { skipSuccessfulRequests: true });

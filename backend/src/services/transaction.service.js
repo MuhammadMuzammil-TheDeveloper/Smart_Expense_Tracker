@@ -2,6 +2,8 @@ import * as categoryRepository from '../repositories/category.repository.js';
 import * as transactionRepository from '../repositories/transaction.repository.js';
 import { ApiError } from '../utils/ApiError.js';
 import { formatCalendarDate } from '../utils/calendarDate.js';
+import { roundMoney } from '../utils/money.js';
+import { getBudgetForTransaction, getNewAlert } from './budget.service.js';
 
 const notFoundError = () => new ApiError(404, 'Transaction not found');
 
@@ -20,9 +22,6 @@ const toPublicTransaction = ({ id, type, amount, date, note, paymentMethod, cate
     icon: categoryId.icon,
   },
 });
-
-// Adding many decimals leaves tiny errors such as 0.30000000000000004.
-const roundMoney = (amount) => Math.round(amount * 100) / 100;
 
 // Finds a default category or one of the user's own.
 const getUsableCategory = async (categoryId, userId) => {
@@ -73,22 +72,46 @@ export const getTransaction = async (id, userId) => {
   return toPublicTransaction(transaction);
 };
 
+// Runs "save" and finds out whether it pushed a budget to 80% or 100%.
+const saveAndCheckBudget = async (userId, target, save) => {
+  const before = await getBudgetForTransaction(userId, target);
+  const transaction = await save();
+  if (!transaction) throw notFoundError();
+
+  // Without a budget there is nothing to compare.
+  const after = before && (await getBudgetForTransaction(userId, target));
+  return {
+    transaction: toPublicTransaction(transaction),
+    budgetAlert: getNewAlert(before, after),
+  };
+};
+
 export const createTransaction = async (userId, values) => {
   const { type } = await getUsableCategory(values.categoryId, userId);
-  const transaction = await transactionRepository.createTransaction({ ...values, userId, type });
-  return toPublicTransaction(transaction);
+
+  return saveAndCheckBudget(userId, values, () =>
+    transactionRepository.createTransaction({ ...values, userId, type })
+  );
 };
 
 export const updateTransaction = async (id, userId, values) => {
+  const current = await transactionRepository.findOwnedById(id, userId);
+  if (!current) throw notFoundError();
+
   const changes = { ...values };
   if (values.categoryId) {
     // A new category can turn an expense into an income and the other way round.
     changes.type = (await getUsableCategory(values.categoryId, userId)).type;
   }
 
-  const transaction = await transactionRepository.updateOwned(id, userId, changes);
-  if (!transaction) throw notFoundError();
-  return toPublicTransaction(transaction);
+  // The budget it counts towards after the change.
+  const target = {
+    categoryId: values.categoryId ?? current.categoryId?.id,
+    date: values.date ?? current.date,
+  };
+  return saveAndCheckBudget(userId, target, () =>
+    transactionRepository.updateOwned(id, userId, changes)
+  );
 };
 
 export const deleteTransaction = async (id, userId) => {

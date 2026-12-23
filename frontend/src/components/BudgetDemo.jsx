@@ -51,7 +51,7 @@ const BudgetDemo = () => {
       </div>
 
       <div className="mt-6">
-        <BudgetMeter label="Monthly budget" spent={spent} limit={MONTHLY_LIMIT} />
+        <BudgetMeter label="Monthly budget" spent={spent} limit={MONTHLY_LIMIT} announce />
       </div>
 
       <dl className="mt-6 grid gap-2.5">

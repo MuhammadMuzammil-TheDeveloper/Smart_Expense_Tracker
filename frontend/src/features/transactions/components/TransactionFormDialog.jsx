@@ -6,10 +6,11 @@ import SegmentedControl from '../../../components/SegmentedControl.jsx';
 import SelectField from '../../../components/SelectField.jsx';
 import { useApiForm } from '../../../hooks/useApiForm.js';
 import { getToday } from '../../../utils/dates.js';
+import { toAlertToast } from '../../budgets/budgetAlert.js';
+import CategoryPicker from '../../categories/components/CategoryPicker.jsx';
 import { useCategories } from '../../categories/hooks/useCategories.js';
 import { paymentMethods } from '../paymentMethods.js';
 import { createTransaction, updateTransaction } from '../services/transactionService.js';
-import CategoryPicker from './CategoryPicker.jsx';
 
 const typeOptions = [
   { value: 'expense', label: 'Expense' },
@@ -23,11 +24,15 @@ const TransactionFormDialog = ({ transaction, onClose, onSaved }) => {
   const { categories, error: categoriesError, reload } = useCategories();
 
   const form = useApiForm(async (values) => {
-    if (transaction) {
-      await updateTransaction(transaction.id, values);
+    const { budgetAlert } = transaction
+      ? await updateTransaction(transaction.id, values)
+      : await createTransaction(values);
+
+    if (budgetAlert) {
+      onSaved(toAlertToast(budgetAlert));
+    } else if (transaction) {
       onSaved('Transaction saved');
     } else {
-      await createTransaction(values);
       onSaved(type === 'income' ? 'Income added' : 'Expense added');
     }
   });

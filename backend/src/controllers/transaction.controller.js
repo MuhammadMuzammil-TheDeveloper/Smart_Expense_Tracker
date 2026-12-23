@@ -12,17 +12,14 @@ export const getTransaction = async (req, res) => {
 };
 
 export const createTransaction = async (req, res) => {
-  const transaction = await transactionService.createTransaction(req.user.id, req.body);
-  sendSuccess(res, { statusCode: 201, message: 'Transaction added', data: { transaction } });
+  // data: { transaction, budgetAlert }
+  const data = await transactionService.createTransaction(req.user.id, req.body);
+  sendSuccess(res, { statusCode: 201, message: 'Transaction added', data });
 };
 
 export const updateTransaction = async (req, res) => {
-  const transaction = await transactionService.updateTransaction(
-    req.params.id,
-    req.user.id,
-    req.body
-  );
-  sendSuccess(res, { message: 'Transaction saved', data: { transaction } });
+  const data = await transactionService.updateTransaction(req.params.id, req.user.id, req.body);
+  sendSuccess(res, { message: 'Transaction saved', data });
 };
 
 export const deleteTransaction = async (req, res) => {

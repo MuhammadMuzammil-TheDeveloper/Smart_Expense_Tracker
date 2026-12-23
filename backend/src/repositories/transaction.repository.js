@@ -54,6 +54,13 @@ export const sumByType = (userId, filter) =>
     { $group: { _id: '$type', total: { $sum: '$amount' }, count: { $sum: 1 } } },
   ]);
 
+// Returns one entry per category: { _id: categoryId, total: 1250.5 }
+export const sumExpensesByCategory = (userId, { from, to }) =>
+  Transaction.aggregate([
+    { $match: buildQuery(userId, { type: 'expense', from, to }) },
+    { $group: { _id: '$categoryId', total: { $sum: '$amount' } } },
+  ]);
+
 export const findOwnedById = (id, userId) =>
   Transaction.findOne({ _id: id, userId }).populate('categoryId', CATEGORY_FIELDS);
 

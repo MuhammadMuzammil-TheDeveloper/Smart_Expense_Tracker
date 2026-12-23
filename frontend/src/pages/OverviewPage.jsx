@@ -4,12 +4,16 @@ import { Link } from 'react-router';
 import Message from '../components/Message.jsx';
 import Toast from '../components/Toast.jsx';
 import { useAuth } from '../features/auth/hooks/useAuth.js';
+import BudgetOverview from '../features/budgets/components/BudgetOverview.jsx';
+import { useBudgets } from '../features/budgets/hooks/useBudgets.js';
 import { useCategories } from '../features/categories/hooks/useCategories.js';
+import GoalOverview from '../features/goals/components/GoalOverview.jsx';
+import { useGoals } from '../features/goals/hooks/useGoals.js';
 import TransactionFormDialog from '../features/transactions/components/TransactionFormDialog.jsx';
 import TransactionRow from '../features/transactions/components/TransactionRow.jsx';
 import TransactionSummary from '../features/transactions/components/TransactionSummary.jsx';
 import { useTransactions } from '../features/transactions/hooks/useTransactions.js';
-import { getStartOfMonth, getToday } from '../utils/dates.js';
+import { formatMonth, getCurrentMonth, getStartOfMonth, getToday } from '../utils/dates.js';
 
 const getGreeting = (hour) => {
   if (hour < 12) return 'Good morning';
@@ -91,12 +95,14 @@ const RecentTransactions = ({ transactions }) => (
   </section>
 );
 
-// The budgets and analytics modules will add their summaries here.
+// The analytics module will add its charts here.
 const OverviewPage = () => {
   const { user } = useAuth();
   const { categories } = useCategories();
   const month = useTransactions(`from=${getStartOfMonth()}&to=${getToday()}&limit=1`);
   const recent = useTransactions('limit=5');
+  const budgets = useBudgets(getCurrentMonth());
+  const goals = useGoals();
   const [isAdding, setIsAdding] = useState(false);
   const [toast, setToast] = useState('');
 
@@ -104,14 +110,15 @@ const OverviewPage = () => {
   const reload = () => {
     month.reload();
     recent.reload();
+    budgets.reload();
+    goals.reload();
   };
 
-  const error = month.error || recent.error;
-  const isReady = month.data && recent.data;
+  const error = month.error || recent.error || budgets.error || goals.error;
+  const isReady = month.data && recent.data && budgets.data && goals.data;
   const hasTransactions = recent.data?.pagination.total > 0;
   const hasOwnCategory = categories?.some((category) => !category.isDefault);
   const showSetup = isReady && categories && !(hasTransactions && hasOwnCategory);
-  const monthName = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
   return (
     <>
@@ -147,17 +154,21 @@ const OverviewPage = () => {
         <>
           <section aria-labelledby="month-heading" className="mt-8">
             <h2 id="month-heading" className="mb-3 text-xl font-bold">
-              {monthName}
+              {formatMonth(getCurrentMonth())}
             </h2>
             <TransactionSummary summary={month.data.summary} />
           </section>
-          <div
-            className={`mt-6 grid items-start gap-6 ${showSetup ? 'xl:grid-cols-[3fr_2fr]' : ''}`}
-          >
-            <RecentTransactions transactions={recent.data.transactions} />
-            {showSetup && (
-              <SetupSteps hasTransactions={hasTransactions} hasOwnCategory={hasOwnCategory} />
-            )}
+          <div className="mt-6 grid items-start gap-6 xl:grid-cols-2">
+            <div className="grid gap-6">
+              {showSetup && (
+                <SetupSteps hasTransactions={hasTransactions} hasOwnCategory={hasOwnCategory} />
+              )}
+              <RecentTransactions transactions={recent.data.transactions} />
+            </div>
+            <div className="grid gap-6">
+              <BudgetOverview budgets={budgets.data.budgets} />
+              <GoalOverview goals={goals.data.goals} />
+            </div>
           </div>
         </>
       )}

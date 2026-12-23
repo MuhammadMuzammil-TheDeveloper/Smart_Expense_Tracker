@@ -12,7 +12,7 @@ const DeleteCategoryDialog = ({ category, onClose, onDeleted }) => {
   return (
     <Dialog title={`Delete ${category.name}?`} onClose={onClose}>
       <form onSubmit={form.handleSubmit} className="mt-4 grid gap-6">
-        <p>You cannot undo this.</p>
+        <p>Its budgets are deleted too. You cannot undo this.</p>
         {form.formError && <Message tone="error">{form.formError}</Message>}
         <div className="flex flex-wrap justify-end gap-3">
           <button type="button" onClick={onClose} className="button-secondary">

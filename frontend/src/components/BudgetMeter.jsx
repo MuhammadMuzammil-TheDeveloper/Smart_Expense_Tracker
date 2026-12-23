@@ -9,11 +9,13 @@ const SCALE_END = 1.25;
 
 const toWidth = (ratio) => `${(Math.min(ratio, SCALE_END) / SCALE_END) * 100}%`;
 
-const getState = (spent, limit) => {
-  const ratio = spent / limit;
-  const percent = Math.floor(ratio * 100);
+const toPaisa = (amount) => Math.round(amount * 100);
 
-  if (ratio >= LIMIT) {
+const getState = (spent, limit) => {
+  // Whole paisa and whole percents, exactly as the API decides about alerts.
+  const percent = Math.floor((toPaisa(spent) * 100) / toPaisa(limit));
+
+  if (percent >= LIMIT * 100) {
     const over = spent - limit;
     return {
       Icon: CircleAlert,
@@ -21,7 +23,7 @@ const getState = (spent, limit) => {
       text: over > 0 ? `${formatMoney(over)} over the limit` : 'Limit reached',
     };
   }
-  if (ratio >= FIRST_ALERT) {
+  if (percent >= FIRST_ALERT * 100) {
     return {
       Icon: TriangleAlert,
       color: 'bg-warn',
@@ -35,7 +37,8 @@ const getState = (spent, limit) => {
   };
 };
 
-const BudgetMeter = ({ label, spent, limit }) => {
+// Set "announce" when the amount changes on screen, so screen readers report the new state.
+const BudgetMeter = ({ label, spent, limit, announce = false }) => {
   const { Icon, color, text } = getState(spent, limit);
 
   return (
@@ -70,7 +73,7 @@ const BudgetMeter = ({ label, spent, limit }) => {
           </span>
         ))}
       </div>
-      <p role="status" className="mt-1 flex items-center gap-2 font-bold">
+      <p role={announce ? 'status' : undefined} className="mt-1 flex items-center gap-2 font-bold">
         <Icon aria-hidden="true" className="size-5 shrink-0" />
         {text}
       </p>

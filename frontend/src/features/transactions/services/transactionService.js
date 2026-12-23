@@ -5,8 +5,12 @@ import { apiClient } from '../../../services/apiClient.js';
 export const fetchTransactions = async (params) =>
   (await apiClient.get('/transactions', { params })).data;
 
-export const createTransaction = (values) => apiClient.post('/transactions', values);
+// Both resolve to { transaction, budgetAlert }. budgetAlert is the budget that this change moved
+// to 80% or 100%, or null.
+export const createTransaction = async (values) =>
+  (await apiClient.post('/transactions', values)).data;
 
-export const updateTransaction = (id, values) => apiClient.patch(`/transactions/${id}`, values);
+export const updateTransaction = async (id, values) =>
+  (await apiClient.patch(`/transactions/${id}`, values)).data;
 
 export const deleteTransaction = (id) => apiClient.delete(`/transactions/${id}`);

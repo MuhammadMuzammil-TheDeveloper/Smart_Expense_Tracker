@@ -19,6 +19,14 @@ export const errorHandler = (error, req, res, next) => {
     return sendError(res, { statusCode: 413, message: 'Request body is too large' });
   }
 
+  // Other requests Express cannot read, such as an unknown character set or a broken address.
+  if (error.status >= 400 && error.status < 500) {
+    return sendError(res, {
+      statusCode: error.status,
+      message: 'The request could not be understood',
+    });
+  }
+
   // Anything else is unexpected: log it here, but never send the details to the client.
   console.error(error);
   return sendError(res, { statusCode: 500, message: 'Something went wrong on the server' });

@@ -1,49 +1,21 @@
 import Joi from 'joi';
 import { CATEGORY_TYPES } from '../models/category.model.js';
 import { PAYMENT_METHODS } from '../models/transaction.model.js';
-import { parseCalendarDate } from '../utils/calendarDate.js';
+import { amountField, calendarDateField, categoryIdField } from './common.validator.js';
 
-const MAX_AMOUNT = 999_999_999.99;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const categoryId = Joi.string().hex().length(24).messages({
-  'any.required': 'Choose a category',
-  'string.empty': 'Choose a category',
-  'string.hex': 'Choose a category',
-  'string.length': 'Choose a category',
-});
-
-const amount = Joi.number()
-  .max(MAX_AMOUNT)
-  .custom((value, helpers) =>
-    Number(value.toFixed(2)) === value ? value : helpers.error('number.precision')
-  )
+const transactionDate = calendarDateField
+  .custom((value, helpers) => {
+    // One day of tolerance: users east of UTC reach their next day before the server does.
+    if (value.getTime() > Date.now() + DAY_MS) return helpers.error('date.future');
+    if (value.getUTCFullYear() < 2000) return helpers.error('date.past');
+    return value;
+  })
   .messages({
-    'any.required': 'Enter an amount',
-    'number.base': 'Enter an amount',
-    'number.positive': 'Amount must be more than 0',
-    'number.max': 'Amount is too large',
-    'number.unsafe': 'Amount is too large',
-    'number.precision': 'Amount can have at most 2 decimals',
-  });
-
-// Turns "2026-12-23" into a Date.
-const calendarDate = Joi.string()
-  .custom((value, helpers) => parseCalendarDate(value) ?? helpers.error('date.day'))
-  .messages({
-    'any.required': 'Choose a date',
-    'string.empty': 'Choose a date',
-    'date.day': 'Date must be a real day in the form YYYY-MM-DD',
     'date.future': 'Date cannot be in the future',
     'date.past': 'Date is too far in the past',
   });
-
-const transactionDate = calendarDate.custom((value, helpers) => {
-  // One day of tolerance: users east of UTC reach their next day before the server does.
-  if (value.getTime() > Date.now() + DAY_MS) return helpers.error('date.future');
-  if (value.getUTCFullYear() < 2000) return helpers.error('date.past');
-  return value;
-});
 
 const note = Joi.string()
   .trim()
@@ -55,12 +27,18 @@ const paymentMethod = Joi.string()
   .valid(...PAYMENT_METHODS)
   .messages({ 'any.only': 'Choose one of the payment methods' });
 
-const fields = { categoryId, amount: amount.positive(), date: transactionDate, note, paymentMethod };
+const fields = {
+  categoryId: categoryIdField,
+  amount: amountField.positive(),
+  date: transactionDate,
+  note,
+  paymentMethod,
+};
 
 // The type is not accepted here, because it follows from the category.
 export const createTransactionSchema = Joi.object({
   ...fields,
-  categoryId: categoryId.required(),
+  categoryId: categoryIdField.required(),
   amount: fields.amount.required(),
   date: transactionDate.required(),
 });
@@ -71,13 +49,14 @@ export const updateTransactionSchema = Joi.object(fields)
 
 export const listTransactionsSchema = Joi.object({
   type: Joi.string().valid(...CATEGORY_TYPES),
-  categoryId,
+  categoryId: categoryIdField,
   paymentMethod,
-  from: calendarDate,
-  to: calendarDate,
-  minAmount: amount.min(0),
-  maxAmount: amount.min(0),
-  search: Joi.string().trim().max(100).allow(''),
+  from: calendarDateField,
+  to: calendarDateField,
+  minAmount: amountField.min(0),
+  maxAmount: amountField.min(0),
+  // MongoDB cannot search for a null character.
+  search: Joi.string().trim().replace(/\0/g, '').max(100).allow(''),
   sort: Joi.string().valid('newest', 'oldest', 'highest', 'lowest').default('newest'),
   page: Joi.number().integer().min(1).max(100_000).default(1),
   limit: Joi.number().integer().min(1).max(100).default(20),

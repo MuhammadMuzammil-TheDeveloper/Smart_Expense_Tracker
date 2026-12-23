@@ -1,4 +1,5 @@
 import { defaultCategories } from '../config/defaultCategories.js';
+import * as budgetRepository from '../repositories/budget.repository.js';
 import * as categoryRepository from '../repositories/category.repository.js';
 import * as transactionRepository from '../repositories/transaction.repository.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -84,6 +85,8 @@ export const deleteCategory = async (id, userId) => {
     throw new ApiError(409, `${used} this category. Give them another category first.`);
   }
 
+  // A budget means nothing without its category.
+  await budgetRepository.deleteByCategory(userId, id);
   await categoryRepository.deleteOwned(id, userId);
 };
 

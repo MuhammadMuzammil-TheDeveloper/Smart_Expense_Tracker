@@ -1,4 +1,12 @@
-import { BellRing, ChartNoAxesColumn, FileDown, ReceiptText, Shapes, ShieldCheck } from 'lucide-react';
+import {
+  BellRing,
+  ChartNoAxesColumn,
+  FileDown,
+  ReceiptText,
+  Shapes,
+  ShieldCheck,
+  Target,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import BudgetDemo from '../components/BudgetDemo.jsx';
 import { useAuth } from '../features/auth/hooks/useAuth.js';
@@ -23,20 +31,25 @@ const featureGroups = [
         title: 'Your own categories',
         description: 'Start with the common ones and add what fits your life.',
       },
-    ],
-  },
-  {
-    title: 'Coming next',
-    features: [
       {
         Icon: BellRing,
         title: 'Budgets with alerts',
         description: 'Hear about it at 80% of a limit and again at 100%.',
       },
       {
+        Icon: Target,
+        title: 'Savings goals',
+        description: 'Set an amount and a date, and see what to save each month.',
+      },
+    ],
+  },
+  {
+    title: 'Coming next',
+    features: [
+      {
         Icon: ChartNoAxesColumn,
-        title: 'Charts and savings goals',
-        description: 'See monthly trends and what to save for a target.',
+        title: 'Charts',
+        description: 'See monthly trends and where your money goes.',
       },
       {
         Icon: FileDown,

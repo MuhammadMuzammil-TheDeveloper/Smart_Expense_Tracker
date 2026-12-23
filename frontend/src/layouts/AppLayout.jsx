@@ -1,17 +1,28 @@
-import { CircleUserRound, LayoutDashboard, LogOut, ReceiptText, Shapes } from 'lucide-react';
-import { NavLink, Outlet } from 'react-router';
+import {
+  CircleUserRound,
+  Gauge,
+  LayoutDashboard,
+  LogOut,
+  ReceiptText,
+  Shapes,
+  Target,
+} from 'lucide-react';
+import { Link, NavLink, Outlet } from 'react-router';
 import Logo from '../components/Logo.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { useAuth } from '../features/auth/hooks/useAuth.js';
 import { useLogout } from '../features/auth/hooks/useLogout.js';
 
 // Each future module adds one entry here. It appears in the sidebar and in the mobile tab bar.
+// The account page is separate: on mobile it is an icon at the top, to keep the tab bar readable.
 const navItems = [
   { to: '/overview', label: 'Overview', Icon: LayoutDashboard },
   { to: '/transactions', label: 'Transactions', Icon: ReceiptText },
+  { to: '/budgets', label: 'Budgets', Icon: Gauge },
+  { to: '/goals', label: 'Goals', Icon: Target },
   { to: '/categories', label: 'Categories', Icon: Shapes },
-  { to: '/account', label: 'Account', Icon: CircleUserRound },
 ];
+const accountItem = { to: '/account', label: 'Account', Icon: CircleUserRound };
 
 const Sidebar = () => {
   const { user } = useAuth();
@@ -24,7 +35,7 @@ const Sidebar = () => {
       </div>
 
       <nav aria-label="Main" className="mt-8 grid gap-1">
-        {navItems.map(({ to, label, Icon }) => (
+        {[...navItems, accountItem].map(({ to, label, Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -67,9 +78,9 @@ const MobileTabBar = () => (
       <NavLink
         key={to}
         to={to}
-        className="group grid justify-items-center gap-0.5 py-2 text-sm text-muted focus-visible:-outline-offset-3 aria-[current=page]:font-bold aria-[current=page]:text-ink"
+        className="group grid justify-items-center gap-0.5 py-2 text-xs text-muted sm:text-sm focus-visible:-outline-offset-3 aria-[current=page]:font-bold aria-[current=page]:text-ink"
       >
-        <span className="grid h-8 w-16 place-items-center rounded-full group-aria-[current=page]:bg-tint">
+        <span className="grid h-8 w-14 place-items-center rounded-full group-aria-[current=page]:bg-tint">
           <Icon aria-hidden="true" className="size-5" />
         </span>
         {label}
@@ -85,7 +96,12 @@ const AppLayout = () => (
     <div className="min-w-0">
       <header className="flex items-center justify-between px-5 pt-4 sm:px-8 lg:hidden">
         <Logo to="/overview" />
-        <ThemeToggle />
+        <div className="flex">
+          <ThemeToggle />
+          <Link to={accountItem.to} aria-label={accountItem.label} className="icon-button">
+            <accountItem.Icon aria-hidden="true" className="size-5" />
+          </Link>
+        </div>
       </header>
       <main className="mx-auto max-w-6xl px-5 pt-8 pb-32 sm:px-8 lg:px-12 lg:pt-14 lg:pb-16">
         <Outlet />

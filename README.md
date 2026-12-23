@@ -3,9 +3,9 @@
 A MERN web application for recording income and expenses, setting budgets and understanding spending.
 Web Engineering course project.
 
-**Current state: Phase 4, transactions.** The project foundation, authentication with USER/ADMIN roles,
-categories, and income and expense records with search and filters are in place. The remaining modules
-(budgets, savings goals, analytics, reports, admin) are added one at a time in later phases.
+**Current state: Phase 6, savings goals.** The project foundation, authentication with USER/ADMIN roles,
+categories, income and expense records, monthly budgets with alerts, and savings goals are in place.
+The remaining modules (analytics, reports, admin) are added one at a time in later phases.
 
 ## Requirements
 
@@ -43,6 +43,7 @@ Open <http://localhost:5173>. The footer of the home page shows whether the API 
 | --- | --- | --- |
 | `npm run dev` | backend | Start the API and restart it when code changes |
 | `npm start` | backend | Start the API without watching (production) |
+| `npm test` | backend | Run the automated tests (see [Automated tests](#automated-tests)) |
 | `npm run dev` | frontend | Start the Vite development server |
 | `npm run build` | frontend | Create the production build in `dist/` |
 | `npm run preview` | frontend | Serve the production build locally |
@@ -211,7 +212,7 @@ All endpoints need a token.
 | `DELETE /api/categories/:id` | none | `200` |
 
 - A name can be used once per type, ignoring upper and lower case. Default names count as used (`409`).
-- A category that transactions use cannot be deleted (`409`).
+- A category that transactions use cannot be deleted (`409`). Deleting a category deletes its budgets.
 - Changing a default category returns `403`. Another user's category returns `404`.
 - Allowed icons are listed in `backend/src/models/category.model.js` and drawn by
   `frontend/src/features/categories/categoryIcons.js`. Add new icons to both.
@@ -224,8 +225,8 @@ All endpoints need a token, and users only ever reach their own transactions.
 | --- | --- | --- |
 | `GET /api/transactions` | none | `200`, `{ transactions, summary, pagination }` |
 | `GET /api/transactions/:id` | none | `200`, `{ transaction }` |
-| `POST /api/transactions` | `categoryId`, `amount`, `date`, optional `note`, `paymentMethod` | `201`, `{ transaction }` |
-| `PATCH /api/transactions/:id` | any of the same fields | `200`, `{ transaction }` |
+| `POST /api/transactions` | `categoryId`, `amount`, `date`, optional `note`, `paymentMethod` | `201`, `{ transaction, budgetAlert }` |
+| `PATCH /api/transactions/:id` | any of the same fields | `200`, `{ transaction, budgetAlert }` |
 | `DELETE /api/transactions/:id` | none | `200` |
 
 - `type` (income or expense) is not sent. It follows from the category.
@@ -244,6 +245,63 @@ Filters for `GET /api/transactions`, which can be combined:
 | `page`, `limit` | Page number and size (20 by default, 100 at most) |
 
 `summary` holds the income, expense and balance of all matching transactions, not only of the returned page.
+
+## Budgets
+
+A budget is a limit for one expense category in one month. All endpoints need a token.
+
+| Endpoint | Body | Result |
+| --- | --- | --- |
+| `GET /api/budgets?month=2026-12` | none | `200`, `{ month, budgets, summary }` |
+| `POST /api/budgets` | `categoryId`, `month`, `limitAmount` | `201`, `{ budget }` |
+| `POST /api/budgets/copy-previous` | `month` | `200`, `{ copied }` |
+| `PATCH /api/budgets/:id` | `limitAmount` | `200`, `{ budget }` |
+| `DELETE /api/budgets/:id` | none | `200` |
+
+- Each budget has `spent`, `remaining`, `percentUsed` and `status`. They are calculated from the
+  transactions, so they are never out of date.
+- `status` is `ok`, `warning` (from 80%) or `exceeded` (from 100%).
+- `budgetAlert` in the transaction responses is the budget that this change moved to 80% or 100%,
+  otherwise `null`. Each level alerts once, not with every expense after it.
+- A second budget for the same category and month returns `409`.
+- `copy-previous` copies the limits of the month before and keeps budgets that already exist.
+
+## Savings goals
+
+All endpoints need a token.
+
+| Endpoint | Body | Result |
+| --- | --- | --- |
+| `GET /api/goals` | none | `200`, `{ goals, summary }` |
+| `POST /api/goals` | `title`, `targetAmount`, `targetDate`, optional `savedAmount` | `201`, `{ goal }` |
+| `PATCH /api/goals/:id` | any of the same fields | `200`, `{ goal }` |
+| `POST /api/goals/:id/savings` | `amount` | `200`, `{ goal }` with the amount added |
+| `DELETE /api/goals/:id` | none | `200` |
+
+- Each goal has `remaining`, `percentSaved`, `monthsLeft`, `monthlySaving` and `status`
+  (`active`, `reached` or `overdue`).
+- `monthlySaving` is the remaining amount divided by the months left, rounded up to the next paisa.
+  A started month counts as a month.
+- `targetDate` cannot be in the past. An overdue goal keeps its date until you change it.
+- Savings are separate from transactions: adding to a goal does not record an expense.
+
+## Automated tests
+
+The tests use Jest and Supertest, and need a MongoDB server on this computer
+(`mongodb://127.0.0.1:27017`). Set `TEST_MONGODB_SERVER` to use another one.
+
+```bash
+cd backend
+npm test
+```
+
+They create databases named `expense_tracker_test_1`, `_2` and so on, and delete them at the end.
+They never use the database from `backend/.env` and never send email.
+
+| Folder | What it covers |
+| --- | --- |
+| `tests/unit` | Dates, money, budget alerts, monthly saving, checks of `.env` |
+| `tests/api` | Every endpoint: normal use, wrong input, private data, limits |
 
 ## Architecture
 

@@ -33,3 +33,25 @@ export const formatDay = (day) => {
     year: isThisYear ? undefined : 'numeric',
   });
 };
+
+// A budget month is written "YYYY-MM".
+export const getCurrentMonth = () => getToday().slice(0, 7);
+
+export const addMonths = (month, count) => {
+  const [year, monthNumber] = month.split('-').map(Number);
+  return toDayString(new Date(year, monthNumber - 1 + count, 1)).slice(0, 7);
+};
+
+// "December 2026"
+export const formatMonth = (month) =>
+  toLocalDate(`${month}-01`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+export const getTomorrow = () => {
+  const date = new Date();
+  date.setDate(date.getDate() + 1);
+  return toDayString(date);
+};
+
+// "23 June 2027"
+export const formatFullDate = (day) =>
+  toLocalDate(day).toLocaleDateString('en-GB', { dateStyle: 'long' });

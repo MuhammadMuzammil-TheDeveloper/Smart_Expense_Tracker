@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import CategoryIcon from '../../categories/components/CategoryIcon.jsx';
+import CategoryIcon from './CategoryIcon.jsx';
 
 // Radio buttons drawn as chips. The form submits the choice as "categoryId".
 const CategoryPicker = ({ categories, defaultValue, error }) => {
