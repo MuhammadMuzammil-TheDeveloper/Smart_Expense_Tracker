@@ -1,0 +1,48 @@
+import { Navigate, Outlet, useLocation } from 'react-router';
+import { useAuth } from '../hooks/useAuth.js';
+
+const CheckingSession = () => (
+  <p role="status" className="grid min-h-dvh place-items-center text-lg text-muted">
+    Checking your login
+  </p>
+);
+
+// Pages inside this route need a logged-in user.
+export const RequireAuth = () => {
+  const { status, reload } = useAuth();
+  const location = useLocation();
+
+  if (status === 'loading') return <CheckingSession />;
+
+  if (status === 'unavailable') {
+    return (
+      <section className="mx-auto max-w-xl px-5 py-24">
+        <h1 className="text-4xl font-extrabold tracking-tight">Your login could not be checked</h1>
+        <p className="mt-4 text-lg text-muted">
+          The server did not answer. You are still logged in on this device.
+        </p>
+        <button type="button" onClick={reload} className="button-primary mt-8">
+          Try again
+        </button>
+      </section>
+    );
+  }
+
+  if (status === 'signedOut') {
+    // Remember the page, so logging in leads back to it.
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  }
+
+  return <Outlet />;
+};
+
+// Login and register make no sense for someone who is already logged in.
+export const RequireGuest = () => {
+  const { status } = useAuth();
+  const location = useLocation();
+
+  if (status === 'loading') return <CheckingSession />;
+  if (status === 'signedIn') return <Navigate to={location.state?.from ?? '/overview'} replace />;
+
+  return <Outlet />;
+};

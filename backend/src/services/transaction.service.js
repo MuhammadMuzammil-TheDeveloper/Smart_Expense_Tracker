@@ -1,0 +1,97 @@
+import * as categoryRepository from '../repositories/category.repository.js';
+import * as transactionRepository from '../repositories/transaction.repository.js';
+import { ApiError } from '../utils/ApiError.js';
+import { formatCalendarDate } from '../utils/calendarDate.js';
+
+const notFoundError = () => new ApiError(404, 'Transaction not found');
+
+const toPublicTransaction = ({ id, type, amount, date, note, paymentMethod, categoryId }) => ({
+  id,
+  type,
+  amount,
+  date: formatCalendarDate(date),
+  note,
+  paymentMethod,
+  // The repository has replaced the id by the category itself.
+  category: categoryId && {
+    id: categoryId.id,
+    name: categoryId.name,
+    type: categoryId.type,
+    icon: categoryId.icon,
+  },
+});
+
+// Adding many decimals leaves tiny errors such as 0.30000000000000004.
+const roundMoney = (amount) => Math.round(amount * 100) / 100;
+
+// Finds a default category or one of the user's own.
+const getUsableCategory = async (categoryId, userId) => {
+  const category = await categoryRepository.findVisibleById(categoryId, userId);
+  if (!category) {
+    const message = 'This category does not exist';
+    throw new ApiError(400, message, [{ field: 'categoryId', message }]);
+  }
+  return category;
+};
+
+// The search text matches the note or the name of the category.
+const withSearchCategories = async (userId, { search, ...filter }) => {
+  if (!search) return filter;
+
+  const categories = await categoryRepository.findVisible(userId);
+  const text = search.toLowerCase();
+  const categoryIds = categories
+    .filter(({ name }) => name.toLowerCase().includes(text))
+    .map(({ id }) => id);
+
+  return { ...filter, search: { text: search, categoryIds } };
+};
+
+// Returns one page of transactions, and the totals of everything that matches the filter.
+export const listTransactions = async (userId, { sort, page, limit, ...query }) => {
+  const filter = await withSearchCategories(userId, query);
+  const [transactions, sums] = await Promise.all([
+    transactionRepository.findPage(userId, filter, { sort, page, limit }),
+    transactionRepository.sumByType(userId, filter),
+  ]);
+
+  const sumOf = (type) => sums.find(({ _id }) => _id === type)?.total ?? 0;
+  const income = roundMoney(sumOf('income'));
+  const expense = roundMoney(sumOf('expense'));
+  const total = sums.reduce((count, sum) => count + sum.count, 0);
+
+  return {
+    transactions: transactions.map(toPublicTransaction),
+    summary: { income, expense, balance: roundMoney(income - expense) },
+    pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+  };
+};
+
+export const getTransaction = async (id, userId) => {
+  const transaction = await transactionRepository.findOwnedById(id, userId);
+  if (!transaction) throw notFoundError();
+  return toPublicTransaction(transaction);
+};
+
+export const createTransaction = async (userId, values) => {
+  const { type } = await getUsableCategory(values.categoryId, userId);
+  const transaction = await transactionRepository.createTransaction({ ...values, userId, type });
+  return toPublicTransaction(transaction);
+};
+
+export const updateTransaction = async (id, userId, values) => {
+  const changes = { ...values };
+  if (values.categoryId) {
+    // A new category can turn an expense into an income and the other way round.
+    changes.type = (await getUsableCategory(values.categoryId, userId)).type;
+  }
+
+  const transaction = await transactionRepository.updateOwned(id, userId, changes);
+  if (!transaction) throw notFoundError();
+  return toPublicTransaction(transaction);
+};
+
+export const deleteTransaction = async (id, userId) => {
+  const { deletedCount } = await transactionRepository.deleteOwned(id, userId);
+  if (deletedCount === 0) throw notFoundError();
+};

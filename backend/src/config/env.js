@@ -1,0 +1,95 @@
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
+import Joi from 'joi';
+
+// Load backend/.env no matter which folder the command is run from.
+const envFilePath = fileURLToPath(new URL('../../.env', import.meta.url));
+dotenv.config({ path: envFilePath, quiet: true });
+
+// Checks the shape of the URI without ever printing it, because it contains a password.
+const validateMongoUri = (value, helpers) => {
+  if (/[<>]/.test(value)) {
+    return helpers.message(
+      'MONGODB_URI still contains a <placeholder>. Replace it, including the < and > characters.'
+    );
+  }
+
+  if (!/^mongodb(\+srv)?:\/\/[^/]+/.test(value)) {
+    return helpers.message('MONGODB_URI must start with mongodb:// or mongodb+srv://');
+  }
+
+  // Without a database name, MongoDB silently uses a database called "test".
+  if (!/^mongodb(\+srv)?:\/\/[^/]+\/[^/?]+/.test(value)) {
+    return helpers.message(
+      'MONGODB_URI has no database name. Add /smart_expense_tracker after the host, before any "?".'
+    );
+  }
+
+  return value;
+};
+
+const requiredWithSmtp = Joi.string()
+  .empty('')
+  .when('SMTP_HOST', { is: Joi.exist(), then: Joi.required() });
+
+const envSchema = Joi.object({
+  PORT: Joi.number().port().required(),
+  NODE_ENV: Joi.string().valid('development', 'test', 'production').required(),
+  MONGODB_URI: Joi.string().trim().required().custom(validateMongoUri),
+  // Browsers send the origin without a path or trailing slash, so store it the same way.
+  CLIENT_URL: Joi.string()
+    .trim()
+    .uri({ scheme: ['http', 'https'] })
+    .required()
+    .custom((value) => new URL(value).origin),
+  JWT_SECRET: Joi.string().min(32).required(),
+  JWT_EXPIRES_IN: Joi.string()
+    .pattern(/^[1-9]\d*[mhd]$/)
+    .empty('')
+    .default('1d')
+    .messages({ 'string.pattern.base': 'JWT_EXPIRES_IN must look like 30m, 12h or 1d' }),
+
+  // Email is optional in development, but once SMTP_HOST is set the rest is needed too.
+  SMTP_HOST: Joi.string()
+    .empty('')
+    .when('NODE_ENV', { is: 'production', then: Joi.required() }),
+  SMTP_PORT: Joi.number().port().empty('').default(587),
+  SMTP_USER: requiredWithSmtp,
+  SMTP_PASS: requiredWithSmtp,
+  EMAIL_FROM: requiredWithSmtp,
+})
+  .unknown(true)
+  .messages({
+    'any.required': '{#label} is missing',
+    'string.empty': '{#label} is empty',
+  })
+  .prefs({ abortEarly: false, errors: { wrap: { label: false } } });
+
+const { value, error } = envSchema.validate(process.env);
+
+if (error) {
+  console.error('Invalid environment configuration:');
+  error.details.forEach(({ message }) => console.error(`  - ${message}`));
+  console.error('Fix these values in backend/.env (use backend/.env.example as the template).');
+  process.exit(1);
+}
+
+export const env = Object.freeze({
+  port: value.PORT,
+  nodeEnv: value.NODE_ENV,
+  isProduction: value.NODE_ENV === 'production',
+  mongodbUri: value.MONGODB_URI,
+  clientUrl: value.CLIENT_URL,
+  jwtSecret: value.JWT_SECRET,
+  jwtExpiresIn: value.JWT_EXPIRES_IN,
+  // null means "no email account configured"
+  smtp: value.SMTP_HOST
+    ? {
+        host: value.SMTP_HOST,
+        port: value.SMTP_PORT,
+        user: value.SMTP_USER,
+        password: value.SMTP_PASS,
+        from: value.EMAIL_FROM,
+      }
+    : null,
+});

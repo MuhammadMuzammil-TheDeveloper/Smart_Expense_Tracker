@@ -1,0 +1,81 @@
+import { CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react';
+import { formatMoney } from '../utils/formatMoney.js';
+
+// The two alert points of the project: 80% and 100% of a budget.
+const FIRST_ALERT = 0.8;
+const LIMIT = 1;
+// The bar ends at 125%, so going over the limit stays visible.
+const SCALE_END = 1.25;
+
+const toWidth = (ratio) => `${(Math.min(ratio, SCALE_END) / SCALE_END) * 100}%`;
+
+const getState = (spent, limit) => {
+  const ratio = spent / limit;
+  const percent = Math.floor(ratio * 100);
+
+  if (ratio >= LIMIT) {
+    const over = spent - limit;
+    return {
+      Icon: CircleAlert,
+      color: 'bg-over',
+      text: over > 0 ? `${formatMoney(over)} over the limit` : 'Limit reached',
+    };
+  }
+  if (ratio >= FIRST_ALERT) {
+    return {
+      Icon: TriangleAlert,
+      color: 'bg-warn',
+      text: `${percent}% used, ${formatMoney(limit - spent)} left`,
+    };
+  }
+  return {
+    Icon: CircleCheck,
+    color: 'bg-safe',
+    text: `Within budget, ${formatMoney(limit - spent)} left`,
+  };
+};
+
+const BudgetMeter = ({ label, spent, limit }) => {
+  const { Icon, color, text } = getState(spent, limit);
+
+  return (
+    <div>
+      <div
+        role="meter"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={limit}
+        aria-valuenow={Math.min(spent, limit)}
+        aria-valuetext={text}
+        className="relative h-9"
+      >
+        <div className="h-full overflow-hidden rounded-lg bg-line/60">
+          <div
+            className={`h-full rounded-r-sm motion-safe:transition-[width,background-color] motion-safe:duration-500 ${color}`}
+            style={{ width: toWidth(spent / limit) }}
+          />
+        </div>
+        {[FIRST_ALERT, LIMIT].map((point) => (
+          <span
+            key={point}
+            style={{ left: toWidth(point) }}
+            className="absolute -inset-y-1 w-0.5 bg-ink"
+          />
+        ))}
+      </div>
+      <div aria-hidden="true" className="relative mt-2 h-5 text-sm text-muted">
+        {[FIRST_ALERT, LIMIT].map((point) => (
+          <span key={point} style={{ left: toWidth(point) }} className="absolute -translate-x-1/2">
+            {point * 100}%
+          </span>
+        ))}
+      </div>
+      <p role="status" className="mt-1 flex items-center gap-2 font-bold">
+        <Icon aria-hidden="true" className="size-5 shrink-0" />
+        {text}
+      </p>
+    </div>
+  );
+};
+
+export default BudgetMeter;

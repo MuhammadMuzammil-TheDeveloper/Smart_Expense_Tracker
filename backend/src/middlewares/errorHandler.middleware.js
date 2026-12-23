@@ -1,0 +1,25 @@
+import { ApiError } from '../utils/ApiError.js';
+import { sendError } from '../utils/apiResponse.js';
+
+// Central error handler. Express recognises it by its four parameters, so keep "next".
+export const errorHandler = (error, req, res, next) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  if (error instanceof ApiError) {
+    return sendError(res, error);
+  }
+
+  // Bad requests rejected by express.json(), such as malformed JSON or an oversized body.
+  if (error.type === 'entity.parse.failed') {
+    return sendError(res, { statusCode: 400, message: 'Request body is not valid JSON' });
+  }
+  if (error.type === 'entity.too.large') {
+    return sendError(res, { statusCode: 413, message: 'Request body is too large' });
+  }
+
+  // Anything else is unexpected: log it here, but never send the details to the client.
+  console.error(error);
+  return sendError(res, { statusCode: 500, message: 'Something went wrong on the server' });
+};

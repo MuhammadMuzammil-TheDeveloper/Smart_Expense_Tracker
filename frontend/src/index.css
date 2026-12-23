@@ -1,0 +1,97 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens. Tailwind turns each one into utilities, e.g. bg-surface, text-muted.
+  Green, amber and red always mean the state of a budget: within, near the limit, over it.
+*/
+@theme {
+  --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
+
+  --color-page: #eff5f2;
+  --color-surface: #ffffff;
+  --color-ink: #0f2f2e;
+  --color-muted: #4a6461;
+  --color-line: #cfded8;
+  --color-tint: #d8ede3;
+
+  --color-primary: #0f3b3a;
+  --color-on-primary: #ffffff;
+  /* Large dark panels: sidebar, login artwork, savings panel */
+  --color-brand: #0f3b3a;
+
+  --color-safe: #2c9d74;
+  --color-warn: #f0b429;
+  --color-over: #c0392b;
+}
+
+/* Dark mode has its own steps instead of inverted light ones. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-page: #0a1c1c;
+  --color-surface: #122a29;
+  --color-ink: #e8f3ee;
+  --color-muted: #a2bab4;
+  --color-line: #284845;
+  --color-tint: #1d443e;
+
+  --color-primary: #74d6ab;
+  --color-on-primary: #08201f;
+  --color-brand: #12393a;
+
+  --color-safe: #4fc493;
+  --color-over: #f0806d;
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-3 outline-ink;
+  }
+}
+
+@layer components {
+  .button-primary {
+    @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-6 font-bold text-on-primary hover:bg-primary/88 disabled:cursor-default disabled:opacity-60;
+  }
+
+  .button-secondary {
+    @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-line px-6 font-bold hover:border-muted disabled:cursor-default disabled:opacity-60;
+  }
+
+  .icon-button {
+    @apply grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg hover:bg-tint;
+  }
+
+  .text-link {
+    @apply font-bold text-ink underline underline-offset-4;
+  }
+
+  /* Anything placed on a brand panel */
+  .brand-panel {
+    @apply bg-brand text-white;
+
+    :focus-visible {
+      @apply outline-white;
+    }
+  }
+
+  .dialog::backdrop {
+    background: rgb(4 20 20 / 0.6);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dialog[open] {
+      animation: dialog-in 180ms ease-out;
+    }
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    transform: translateY(12px);
+  }
+}

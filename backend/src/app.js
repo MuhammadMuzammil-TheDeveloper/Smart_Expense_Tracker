@@ -1,0 +1,31 @@
+import cors from 'cors';
+import express from 'express';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import { env } from './config/env.js';
+import { errorHandler } from './middlewares/errorHandler.middleware.js';
+import { notFound } from './middlewares/notFound.middleware.js';
+import { apiLimiter } from './middlewares/rateLimiter.middleware.js';
+import apiRoutes from './routes/index.js';
+
+// Builds the Express application. server.js is responsible for starting it.
+const app = express();
+
+// In production the host (e.g. Render) puts one proxy in front of the app.
+// Trusting it lets the rate limiter see each visitor's real IP address.
+if (env.isProduction) {
+  app.set('trust proxy', 1);
+}
+
+app.use(helmet());
+app.use(cors({ origin: env.clientUrl }));
+app.use(morgan(env.isProduction ? 'combined' : 'dev'));
+app.use(express.json({ limit: '100kb' }));
+
+app.use('/api', apiLimiter, apiRoutes);
+
+// These must stay last: unmatched routes first, then the error handler.
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;
