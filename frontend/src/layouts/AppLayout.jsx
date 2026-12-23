@@ -1,4 +1,5 @@
 import {
+  ChartNoAxesColumn,
   CircleUserRound,
   Gauge,
   LayoutDashboard,
@@ -7,22 +8,25 @@ import {
   Shapes,
   Target,
 } from 'lucide-react';
-import { Link, NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet } from 'react-router';
 import Logo from '../components/Logo.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { useAuth } from '../features/auth/hooks/useAuth.js';
 import { useLogout } from '../features/auth/hooks/useLogout.js';
 
-// Each future module adds one entry here. It appears in the sidebar and in the mobile tab bar.
-// The account page is separate: on mobile it is an icon at the top, to keep the tab bar readable.
+// The sidebar shows all entries. On mobile the main ones are in the tab bar, which has room for
+// five, and the others are icons at the top.
 const navItems = [
   { to: '/overview', label: 'Overview', Icon: LayoutDashboard },
   { to: '/transactions', label: 'Transactions', Icon: ReceiptText },
   { to: '/budgets', label: 'Budgets', Icon: Gauge },
   { to: '/goals', label: 'Goals', Icon: Target },
-  { to: '/categories', label: 'Categories', Icon: Shapes },
+  { to: '/analytics', label: 'Analytics', Icon: ChartNoAxesColumn },
 ];
-const accountItem = { to: '/account', label: 'Account', Icon: CircleUserRound };
+const secondaryItems = [
+  { to: '/categories', label: 'Categories', Icon: Shapes },
+  { to: '/account', label: 'Account', Icon: CircleUserRound },
+];
 
 const Sidebar = () => {
   const { user } = useAuth();
@@ -35,7 +39,7 @@ const Sidebar = () => {
       </div>
 
       <nav aria-label="Main" className="mt-8 grid gap-1">
-        {[...navItems, accountItem].map(({ to, label, Icon }) => (
+        {[...navItems, ...secondaryItems].map(({ to, label, Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -98,9 +102,16 @@ const AppLayout = () => (
         <Logo to="/overview" />
         <div className="flex">
           <ThemeToggle />
-          <Link to={accountItem.to} aria-label={accountItem.label} className="icon-button">
-            <accountItem.Icon aria-hidden="true" className="size-5" />
-          </Link>
+          {secondaryItems.map(({ to, label, Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              aria-label={label}
+              className="icon-button aria-[current=page]:bg-tint"
+            >
+              <Icon aria-hidden="true" className="size-5" />
+            </NavLink>
+          ))}
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-5 pt-8 pb-32 sm:px-8 lg:px-12 lg:pt-14 lg:pb-16">

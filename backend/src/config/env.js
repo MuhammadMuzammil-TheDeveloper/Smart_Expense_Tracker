@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import Joi from 'joi';
@@ -28,6 +29,14 @@ const validateMongoUri = (value, helpers) => {
   return value;
 };
 
+// "8.8.8.8, 1.1.1.1" becomes ['8.8.8.8', '1.1.1.1']
+const parseDnsServers = (value, helpers) => {
+  const servers = value.split(',').map((server) => server.trim());
+  return servers.every(isIP)
+    ? servers
+    : helpers.message('DNS_SERVERS must be IP addresses separated by commas, such as 8.8.8.8');
+};
+
 const requiredWithSmtp = Joi.string()
   .empty('')
   .when('SMTP_HOST', { is: Joi.exist(), then: Joi.required() });
@@ -36,6 +45,8 @@ const envSchema = Joi.object({
   PORT: Joi.number().port().required(),
   NODE_ENV: Joi.string().valid('development', 'test', 'production').required(),
   MONGODB_URI: Joi.string().trim().required().custom(validateMongoUri),
+  // Only needed when Node.js cannot read the DNS settings of the computer.
+  DNS_SERVERS: Joi.string().empty('').custom(parseDnsServers),
   // Browsers send the origin without a path or trailing slash, so store it the same way.
   CLIENT_URL: Joi.string()
     .trim()
@@ -79,6 +90,8 @@ export const env = Object.freeze({
   nodeEnv: value.NODE_ENV,
   isProduction: value.NODE_ENV === 'production',
   mongodbUri: value.MONGODB_URI,
+  // undefined means "use the DNS settings of the computer"
+  dnsServers: value.DNS_SERVERS,
   clientUrl: value.CLIENT_URL,
   jwtSecret: value.JWT_SECRET,
   jwtExpiresIn: value.JWT_EXPIRES_IN,

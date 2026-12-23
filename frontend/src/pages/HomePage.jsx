@@ -41,16 +41,16 @@ const featureGroups = [
         title: 'Savings goals',
         description: 'Set an amount and a date, and see what to save each month.',
       },
-    ],
-  },
-  {
-    title: 'Coming next',
-    features: [
       {
         Icon: ChartNoAxesColumn,
         title: 'Charts',
         description: 'See monthly trends and where your money goes.',
       },
+    ],
+  },
+  {
+    title: 'Coming next',
+    features: [
       {
         Icon: FileDown,
         title: 'Monthly reports',

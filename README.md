@@ -3,9 +3,9 @@
 A MERN web application for recording income and expenses, setting budgets and understanding spending.
 Web Engineering course project.
 
-**Current state: Phase 6, savings goals.** The project foundation, authentication with USER/ADMIN roles,
-categories, income and expense records, monthly budgets with alerts, and savings goals are in place.
-The remaining modules (analytics, reports, admin) are added one at a time in later phases.
+**Current state: Phase 7, analytics.** The project foundation, authentication with USER/ADMIN roles,
+categories, income and expense records, monthly budgets with alerts, savings goals, and an analytics page
+with charts are in place. The remaining modules (reports, admin) are added one at a time in later phases.
 
 ## Requirements
 
@@ -131,7 +131,7 @@ Atlas sometimes renames its buttons. If a label differs, look for the closest ma
 | --- | --- |
 | `MONGODB_URI is empty` | Paste the URI into `backend/.env` and save the file |
 | username or password is wrong | Check the database user (not your Atlas login) and URL-encode special characters |
-| cluster address could not be found | Copy the URI again; try another network or DNS server |
+| cluster address could not be found | Copy the URI again; set `DNS_SERVERS=8.8.8.8` in `backend/.env`; try another network |
 | database did not respond | Add your current IP under **Network Access** and check the cluster is running |
 
 ## Test the API with Postman
@@ -284,6 +284,18 @@ All endpoints need a token.
   A started month counts as a month.
 - `targetDate` cannot be in the past. An overdue goal keeps its date until you change it.
 - Savings are separate from transactions: adding to a goal does not record an expense.
+
+## Analytics
+
+| Endpoint | Result |
+| --- | --- |
+| `GET /api/analytics?from=2026-07&to=2026-12` | `200`, `{ from, to, summary, months, categories }` |
+
+- Needs a token. Both months are included, and a range has 24 months at most.
+- `months` has the `income`, `expense` and `balance` of every month, also of months without transactions.
+- `categories` has the expense categories, largest first, with `amount`, `count` and `percent`
+  (the share of all spending).
+- The charts are drawn with Recharts. That library loads only when the analytics page is opened.
 
 ## Automated tests
 

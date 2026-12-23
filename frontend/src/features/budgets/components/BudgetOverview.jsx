@@ -4,15 +4,15 @@ import BudgetMeter from '../../../components/BudgetMeter.jsx';
 
 const SHOWN = 3;
 
-// This month's budgets for the overview page. The API sorts the most used ones first.
-const BudgetOverview = ({ budgets }) => {
+// This month's budgets for the overview and analytics pages. The API sorts the most used ones first.
+const BudgetOverview = ({ title = 'Budgets', budgets }) => {
   const alertCount = budgets.filter(({ status }) => status !== 'ok').length;
 
   return (
     <section aria-labelledby="budgets-heading" className="rounded-2xl bg-surface p-5 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="budgets-heading" className="text-xl font-bold">
-          Budgets
+          {title}
         </h2>
         <Link to="/budgets" className="text-link">
           {budgets.length > 0 ? 'See all' : 'Add a budget'}

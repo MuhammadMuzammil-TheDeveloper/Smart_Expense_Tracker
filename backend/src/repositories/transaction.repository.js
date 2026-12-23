@@ -54,11 +54,23 @@ export const sumByType = (userId, filter) =>
     { $group: { _id: '$type', total: { $sum: '$amount' }, count: { $sum: 1 } } },
   ]);
 
-// Returns one entry per category: { _id: categoryId, total: 1250.5 }
+// Returns one entry per month and type: { _id: { month: '2026-12', type: 'expense' }, total: 1250.5 }
+export const sumByMonth = (userId, { from, to }) =>
+  Transaction.aggregate([
+    { $match: buildQuery(userId, { from, to }) },
+    {
+      $group: {
+        _id: { month: { $dateToString: { format: '%Y-%m', date: '$date' } }, type: '$type' },
+        total: { $sum: '$amount' },
+      },
+    },
+  ]);
+
+// Returns one entry per category: { _id: categoryId, total: 1250.5, count: 3 }
 export const sumExpensesByCategory = (userId, { from, to }) =>
   Transaction.aggregate([
     { $match: buildQuery(userId, { type: 'expense', from, to }) },
-    { $group: { _id: '$categoryId', total: { $sum: '$amount' } } },
+    { $group: { _id: '$categoryId', total: { $sum: '$amount' }, count: { $sum: 1 } } },
   ]);
 
 export const findOwnedById = (id, userId) =>

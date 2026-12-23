@@ -1,3 +1,4 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
@@ -10,7 +11,7 @@ const getConnectionHint = (error) => {
   }
 
   if (/querySrv|ENOTFOUND|EAI_AGAIN/i.test(details)) {
-    return 'The cluster address could not be found. Check the host in MONGODB_URI and your internet/DNS connection.';
+    return 'The cluster address could not be found. Check the host in MONGODB_URI and your internet connection, or set DNS_SERVERS=8.8.8.8 in backend/.env.';
   }
 
   if (error.name === 'MongooseServerSelectionError') {
@@ -21,6 +22,9 @@ const getConnectionHint = (error) => {
 };
 
 export const connectDatabase = async () => {
+  // An Atlas address (mongodb+srv://) is looked up through DNS.
+  if (env.dnsServers) dns.setServers(env.dnsServers);
+
   try {
     await mongoose.connect(env.mongodbUri, { serverSelectionTimeoutMS: 10000 });
   } catch (error) {

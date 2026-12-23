@@ -75,7 +75,14 @@ describe('tokens', () => {
   const secret = () => process.env.JWT_SECRET;
 
   test('every private route needs a login', async () => {
-    const paths = ['/auth/me', '/categories', '/transactions', '/budgets?month=2026-12', '/goals'];
+    const paths = [
+      '/auth/me',
+      '/categories',
+      '/transactions',
+      '/budgets?month=2026-12',
+      '/goals',
+      '/analytics?from=2026-12&to=2026-12',
+    ];
     for (const path of paths) expect((await api().get(path)).status).toBe(401);
   });
 

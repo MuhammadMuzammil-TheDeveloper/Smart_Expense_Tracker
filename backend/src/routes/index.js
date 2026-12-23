@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import analyticsRoutes from './analytics.routes.js';
 import authRoutes from './auth.routes.js';
 import budgetRoutes from './budget.routes.js';
 import categoryRoutes from './category.routes.js';
@@ -15,5 +16,6 @@ router.use('/categories', categoryRoutes);
 router.use('/transactions', transactionRoutes);
 router.use('/budgets', budgetRoutes);
 router.use('/goals', goalRoutes);
+router.use('/analytics', analyticsRoutes);
 
 export default router;

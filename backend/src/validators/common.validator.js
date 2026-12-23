@@ -17,6 +17,15 @@ export const categoryIdField = Joi.string().hex().length(24).messages({
   'string.length': 'Choose a category',
 });
 
+export const monthField = Joi.string()
+  .pattern(/^20\d{2}-(0[1-9]|1[0-2])$/)
+  .required()
+  .messages({
+    'any.required': 'Choose a month',
+    'string.empty': 'Choose a month',
+    'string.pattern.base': 'Month must be in the form YYYY-MM',
+  });
+
 // Turns "2026-12-23" into a Date.
 export const calendarDateField = Joi.string()
   .custom((value, helpers) => parseCalendarDate(value) ?? helpers.error('date.day'))

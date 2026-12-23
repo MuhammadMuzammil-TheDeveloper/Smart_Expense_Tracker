@@ -55,3 +55,16 @@ export const getTomorrow = () => {
 // "23 June 2027"
 export const formatFullDate = (day) =>
   toLocalDate(day).toLocaleDateString('en-GB', { dateStyle: 'long' });
+
+// "Dec", or "Jan 27" for the first month of a year
+export const formatShortMonth = (month) =>
+  toLocalDate(`${month}-01`).toLocaleDateString('en-GB', {
+    month: 'short',
+    year: month.endsWith('-01') ? '2-digit' : undefined,
+  });
+
+export const getLastDayOfMonth = (month) => {
+  const [year, monthNumber] = month.split('-').map(Number);
+  // Day 0 of the next month is the last day of this one.
+  return toDayString(new Date(year, monthNumber, 0));
+};

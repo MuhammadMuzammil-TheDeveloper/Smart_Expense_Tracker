@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { RequireAuth, RequireGuest } from '../features/auth/components/RouteGuards.jsx';
 import AccountPage from '../features/auth/pages/AccountPage.jsx';
@@ -15,6 +16,9 @@ import PublicLayout from '../layouts/PublicLayout.jsx';
 import HomePage from '../pages/HomePage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 import OverviewPage from '../pages/OverviewPage.jsx';
+
+// Loaded only when it is opened, because the chart library is large.
+const AnalyticsPage = lazy(() => import('../features/analytics/pages/AnalyticsPage.jsx'));
 
 // Pages listed in "children" are shown inside the element of their parent.
 export const router = createBrowserRouter([
@@ -48,13 +52,21 @@ export const router = createBrowserRouter([
     element: <RequireAuth />,
     children: [
       {
-        // Future private pages (analytics, reports, ...) go in here.
+        // Future private pages (reports, admin, ...) go in here.
         element: <AppLayout />,
         children: [
           { path: '/overview', element: <OverviewPage /> },
           { path: '/transactions', element: <TransactionsPage /> },
           { path: '/budgets', element: <BudgetsPage /> },
           { path: '/goals', element: <GoalsPage /> },
+          {
+            path: '/analytics',
+            element: (
+              <Suspense fallback={<p role="status">Loading analytics</p>}>
+                <AnalyticsPage />
+              </Suspense>
+            ),
+          },
           { path: '/categories', element: <CategoriesPage /> },
           { path: '/account', element: <AccountPage /> },
         ],

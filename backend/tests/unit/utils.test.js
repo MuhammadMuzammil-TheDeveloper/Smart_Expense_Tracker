@@ -2,7 +2,7 @@ import { countMonthsLeft, getMonthlySaving } from '../../src/services/goal.servi
 import { getNewAlert } from '../../src/services/budget.service.js';
 import { formatCalendarDate, parseCalendarDate } from '../../src/utils/calendarDate.js';
 import { roundMoney, toPaisa } from '../../src/utils/money.js';
-import { getMonthRange, getPreviousMonth } from '../../src/utils/month.js';
+import { getMonthRange, getPreviousMonth, listMonths } from '../../src/utils/month.js';
 
 const day = parseCalendarDate;
 
@@ -33,6 +33,10 @@ describe('budget months', () => {
     const { from, to } = getMonthRange(month);
     expect(formatCalendarDate(from)).toBe(`${month}-01`);
     expect(formatCalendarDate(to)).toBe(last);
+  });
+  test('lists months over New Year', () => {
+    expect(listMonths('2026-11', '2027-02')).toEqual(['2026-11', '2026-12', '2027-01', '2027-02']);
+    expect(listMonths('2026-12', '2026-12')).toEqual(['2026-12']);
   });
   test('January follows December of the year before', () =>
     expect(getPreviousMonth('2027-01')).toBe('2026-12'));

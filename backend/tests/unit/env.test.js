@@ -14,7 +14,10 @@ const load = (changes) => {
   return { status, stderr };
 };
 
-test('starts with valid values', () => expect(load({}).status).toBe(0));
+test('starts with valid values', () => {
+  expect(load({ DNS_SERVERS: '' }).status).toBe(0);
+  expect(load({ DNS_SERVERS: '8.8.8.8, 1.1.1.1' }).status).toBe(0);
+});
 
 test.each([
   ['a missing port', { PORT: '' }, 'PORT'],
@@ -24,6 +27,7 @@ test.each([
   ['a URI of another kind', { MONGODB_URI: 'http://h/db' }, 'must start with'],
   ['a short JWT secret', { JWT_SECRET: 'short' }, 'JWT_SECRET'],
   ['a wrong token lifetime', { JWT_EXPIRES_IN: 'soon' }, 'JWT_EXPIRES_IN'],
+  ['a DNS server that is no address', { DNS_SERVERS: '8.8.8.8, google' }, 'DNS_SERVERS'],
   ['a wrong client URL', { CLIENT_URL: 'localhost' }, 'CLIENT_URL'],
   ['half an email account', { SMTP_HOST: 'smtp.example.com' }, 'SMTP_USER'],
   ['production without email', { NODE_ENV: 'production' }, 'SMTP_HOST'],

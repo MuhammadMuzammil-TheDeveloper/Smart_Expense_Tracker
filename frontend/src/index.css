@@ -24,6 +24,20 @@
   --color-over: #c0392b;
 }
 
+/*
+  Chart colours, checked for colour blindness and contrast in both themes.
+  "static" keeps them in the CSS, because charts use them as var(--color-...).
+*/
+@theme static {
+  --color-income: #2a78d6;
+  --color-expense: #c2408a;
+  --color-slice-1: #2a78d6;
+  --color-slice-2: #eb6834;
+  --color-slice-3: #4a3aa7;
+  --color-slice-4: #c2408a;
+  --color-slice-other: #8fa39f;
+}
+
 /* Dark mode has its own steps instead of inverted light ones. */
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -41,6 +55,14 @@
 
   --color-safe: #4fc493;
   --color-over: #f0806d;
+
+  --color-income: #3987e5;
+  --color-expense: #d55181;
+  --color-slice-1: #3987e5;
+  --color-slice-2: #d95926;
+  --color-slice-3: #9085e9;
+  --color-slice-4: #d55181;
+  --color-slice-other: #6f8a85;
 }
 
 @layer base {

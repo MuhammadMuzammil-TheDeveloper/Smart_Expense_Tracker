@@ -95,7 +95,6 @@ const RecentTransactions = ({ transactions }) => (
   </section>
 );
 
-// The analytics module will add its charts here.
 const OverviewPage = () => {
   const { user } = useAuth();
   const { categories } = useCategories();
@@ -153,9 +152,14 @@ const OverviewPage = () => {
       {isReady && !error && (
         <>
           <section aria-labelledby="month-heading" className="mt-8">
-            <h2 id="month-heading" className="mb-3 text-xl font-bold">
-              {formatMonth(getCurrentMonth())}
-            </h2>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h2 id="month-heading" className="text-xl font-bold">
+                {formatMonth(getCurrentMonth())}
+              </h2>
+              <Link to="/analytics" className="text-link">
+                See analytics
+              </Link>
+            </div>
             <TransactionSummary summary={month.data.summary} />
           </section>
           <div className="mt-6 grid items-start gap-6 xl:grid-cols-2">
