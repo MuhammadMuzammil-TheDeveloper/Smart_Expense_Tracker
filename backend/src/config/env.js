@@ -53,6 +53,8 @@ const envSchema = Joi.object({
     .uri({ scheme: ['http', 'https'] })
     .required()
     .custom((value) => new URL(value).origin),
+  // How many proxies of the hosting service stand between a visitor and this server.
+  TRUST_PROXY_HOPS: Joi.number().integer().min(1).max(5).empty('').default(1),
   JWT_SECRET: Joi.string().min(32).required(),
   JWT_EXPIRES_IN: Joi.string()
     .pattern(/^[1-9]\d*[mhd]$/)
@@ -93,6 +95,7 @@ export const env = Object.freeze({
   // undefined means "use the DNS settings of the computer"
   dnsServers: value.DNS_SERVERS,
   clientUrl: value.CLIENT_URL,
+  trustProxyHops: value.TRUST_PROXY_HOPS,
   jwtSecret: value.JWT_SECRET,
   jwtExpiresIn: value.JWT_EXPIRES_IN,
   // null means "no email account configured"

@@ -28,6 +28,8 @@ export const connectDatabase = async () => {
   try {
     await mongoose.connect(env.mongodbUri, { serverSelectionTimeoutMS: 10000 });
   } catch (error) {
+    // The original error is left out on purpose, because it can contain connection details.
+    // eslint-disable-next-line preserve-caught-error
     throw new Error(`MongoDB connection failed: ${getConnectionHint(error)}`);
   }
 

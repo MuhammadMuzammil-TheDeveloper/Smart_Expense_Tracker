@@ -1,0 +1,40 @@
+# Tells Render how to run the backend: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: smart-expense-tracker-api
+    runtime: node
+    plan: free
+    # Choose the region closest to the MongoDB Atlas cluster.
+    region: singapore
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      # Check this number after the first deployment, see README.md.
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      # Free services cannot use the usual mail ports 25, 465 and 587.
+      - key: SMTP_PORT
+        value: "2525"
+      # "sync: false" means: Render asks for the value, and it is never stored in Git.
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: EMAIL_FROM
+        sync: false

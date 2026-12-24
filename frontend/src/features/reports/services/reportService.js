@@ -9,6 +9,4 @@ export const fetchReportFile = (period, format) =>
   apiClient.get(`/reports/${format}`, {
     params: period,
     responseType: 'blob',
-    // A long report takes the server a few seconds.
-    timeout: 60000,
   });

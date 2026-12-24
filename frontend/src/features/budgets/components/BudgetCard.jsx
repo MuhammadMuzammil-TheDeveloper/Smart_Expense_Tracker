@@ -16,7 +16,7 @@ const BudgetCard = ({ budget, onEdit, onDelete }) => {
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="font-bold wrap-anywhere">{name}</h3>
-          <p className="text-muted">
+          <p className="wrap-anywhere text-muted">
             {formatMoney(spent)} of {formatMoney(limitAmount)}
           </p>
         </div>

@@ -4,7 +4,8 @@ import { tokenStorage } from './tokenStorage.js';
 // The single Axios instance used by every feature.
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
-  timeout: 10000,
+  // Free hosting puts the backend to sleep, and waking it up can take almost a minute.
+  timeout: 60000,
 });
 
 // Send the login token, when there is one, with every request.

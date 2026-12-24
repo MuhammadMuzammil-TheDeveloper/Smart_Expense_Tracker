@@ -14,12 +14,8 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap"
     />
-    <script>
-      // Set the theme before the first paint, so dark mode does not flash white.
-      const savedTheme = localStorage.getItem('smart-expense-tracker.theme');
-      const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.dataset.theme = savedTheme ?? (prefersDark ? 'dark' : 'light');
-    </script>
+    <!-- A file, because the security policy in vercel.json forbids scripts inside the page. -->
+    <script src="/theme.js"></script>
     <title>Smart Expense Tracker</title>
   </head>
   <body>

@@ -22,5 +22,8 @@ export const apiLimiter = createLimiter(1500);
 // Slows down password guessing. Successful requests are not counted.
 export const credentialsLimiter = createLimiter(20, { skipSuccessfulRequests: true });
 
+// Stops a script from creating masses of accounts. A whole class can still register together.
+export const registerLimiter = createLimiter(50);
+
 // Stops someone from flooding an inbox with reset emails.
 export const resetEmailLimiter = createLimiter(5);

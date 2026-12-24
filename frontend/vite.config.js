@@ -18,5 +18,12 @@ export default defineConfig(({ mode }) => {
     // so fail if the port is taken rather than silently moving to another one.
     server: { port: 5173, strictPort: true },
     preview: { port: 5173, strictPort: true },
+    test: {
+      environment: 'jsdom',
+      globals: true,
+      setupFiles: './tests/setup.js',
+      // Tests replace the API, so they never send a request to a real one.
+      env: { VITE_API_BASE_URL: 'http://api.test/api' },
+    },
   };
 });
