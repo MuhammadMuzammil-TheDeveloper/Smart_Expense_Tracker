@@ -40,3 +40,8 @@ export const copyMonth = async (userId, fromMonth, toMonth) => {
   );
   return upsertedCount;
 };
+
+// Whether any user has a budget for this category.
+export const existsForCategory = (categoryId) => Budget.exists({ categoryId });
+
+export const countAll = () => Budget.estimatedDocumentCount();

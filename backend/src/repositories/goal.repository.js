@@ -22,3 +22,5 @@ export const addSavings = (id, userId, amount, maxAmount) =>
   );
 
 export const deleteOwned = (id, userId) => Goal.deleteOne({ _id: id, userId });
+
+export const countAll = () => Goal.estimatedDocumentCount();

@@ -21,6 +21,14 @@ import OverviewPage from '../pages/OverviewPage.jsx';
 // Loaded only when it is opened, because the chart library is large.
 const AnalyticsPage = lazy(() => import('../features/analytics/pages/AnalyticsPage.jsx'));
 
+// Most users never open the admin area, so its code is separate too.
+const AdminLayout = lazy(() => import('../features/admin/components/AdminLayout.jsx'));
+const StatisticsPage = lazy(() => import('../features/admin/pages/StatisticsPage.jsx'));
+const UsersPage = lazy(() => import('../features/admin/pages/UsersPage.jsx'));
+const DefaultCategoriesPage = lazy(
+  () => import('../features/admin/pages/DefaultCategoriesPage.jsx')
+);
+
 // Pages listed in "children" are shown inside the element of their parent.
 export const router = createBrowserRouter([
   {
@@ -53,7 +61,6 @@ export const router = createBrowserRouter([
     element: <RequireAuth />,
     children: [
       {
-        // Future private pages (admin, ...) go in here.
         element: <AppLayout />,
         children: [
           { path: '/overview', element: <OverviewPage /> },
@@ -71,6 +78,19 @@ export const router = createBrowserRouter([
           { path: '/reports', element: <ReportsPage /> },
           { path: '/categories', element: <CategoriesPage /> },
           { path: '/account', element: <AccountPage /> },
+          {
+            path: '/admin',
+            element: (
+              <Suspense fallback={<p role="status">Loading the admin area</p>}>
+                <AdminLayout />
+              </Suspense>
+            ),
+            children: [
+              { index: true, element: <StatisticsPage /> },
+              { path: 'users', element: <UsersPage /> },
+              { path: 'categories', element: <DefaultCategoriesPage /> },
+            ],
+          },
         ],
       },
     ],

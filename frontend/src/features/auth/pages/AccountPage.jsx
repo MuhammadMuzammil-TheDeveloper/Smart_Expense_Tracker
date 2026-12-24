@@ -1,4 +1,5 @@
 import { LogOut } from 'lucide-react';
+import { Link } from 'react-router';
 import { useAuth } from '../hooks/useAuth.js';
 import { useLogout } from '../hooks/useLogout.js';
 
@@ -47,6 +48,14 @@ const AccountPage = () => {
           ))}
         </dl>
       </div>
+
+      {user.role === 'ADMIN' && (
+        <p className="mt-6">
+          <Link to="/admin" className="text-link">
+            Open the admin area
+          </Link>
+        </p>
+      )}
 
       <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
         <button

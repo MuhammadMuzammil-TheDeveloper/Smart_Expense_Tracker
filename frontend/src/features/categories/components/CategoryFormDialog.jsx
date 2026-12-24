@@ -6,12 +6,20 @@ import { createCategory, updateCategory } from '../services/categoryService.js';
 import IconPicker from './IconPicker.jsx';
 
 // Adds a category of the given type or, when "category" is passed, edits that one.
-const CategoryFormDialog = ({ type, category, onClose, onSaved }) => {
+// The admin area passes its own onCreate and onUpdate, for the default categories.
+const CategoryFormDialog = ({
+  type,
+  category,
+  onCreate = createCategory,
+  onUpdate = updateCategory,
+  onClose,
+  onSaved,
+}) => {
   const form = useApiForm(async (values) => {
     if (category) {
-      await updateCategory(category.id, values);
+      await onUpdate(category.id, values);
     } else {
-      await createCategory({ ...values, type });
+      await onCreate({ ...values, type });
     }
     onSaved(category ? `${values.name} saved` : `${values.name} added`);
   });

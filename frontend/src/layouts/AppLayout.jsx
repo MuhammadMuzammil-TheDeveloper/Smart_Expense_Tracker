@@ -7,6 +7,7 @@ import {
   LogOut,
   ReceiptText,
   Shapes,
+  ShieldUser,
   Target,
 } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
@@ -16,7 +17,8 @@ import { useAuth } from '../features/auth/hooks/useAuth.js';
 import { useLogout } from '../features/auth/hooks/useLogout.js';
 
 // The sidebar shows all entries. On mobile the main ones are in the tab bar, which has room for
-// five, and the others are icons at the top. Reports are reached from the overview and analytics.
+// five, and the others are icons at the top. Reports are reached from the overview and analytics,
+// and the admin area from the account page.
 const navItems = [
   { to: '/overview', label: 'Overview', Icon: LayoutDashboard },
   { to: '/transactions', label: 'Transactions', Icon: ReceiptText },
@@ -25,6 +27,7 @@ const navItems = [
   { to: '/analytics', label: 'Analytics', Icon: ChartNoAxesColumn },
 ];
 const reportsItem = { to: '/reports', label: 'Reports', Icon: FileDown };
+const adminItem = { to: '/admin', label: 'Admin', Icon: ShieldUser };
 const secondaryItems = [
   { to: '/categories', label: 'Categories', Icon: Shapes },
   { to: '/account', label: 'Account', Icon: CircleUserRound },
@@ -33,6 +36,8 @@ const secondaryItems = [
 const Sidebar = () => {
   const { user } = useAuth();
   const { handleLogout, isLoggingOut } = useLogout();
+  const items = [...navItems, reportsItem, ...secondaryItems];
+  if (user.role === 'ADMIN') items.push(adminItem);
 
   return (
     <aside className="brand-panel sticky top-0 hidden h-dvh flex-col overflow-y-auto p-5 lg:flex">
@@ -41,7 +46,7 @@ const Sidebar = () => {
       </div>
 
       <nav aria-label="Main" className="mt-8 grid gap-1">
-        {[...navItems, reportsItem, ...secondaryItems].map(({ to, label, Icon }) => (
+        {items.map(({ to, label, Icon }) => (
           <NavLink
             key={to}
             to={to}

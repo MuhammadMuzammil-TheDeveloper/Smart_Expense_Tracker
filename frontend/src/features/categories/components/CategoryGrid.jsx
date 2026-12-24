@@ -15,7 +15,8 @@ export const CategoryGridSkeleton = () => (
 );
 
 // Edit and delete buttons appear only when both handlers are passed.
-const CategoryGrid = ({ categories, onEdit, onDelete }) => (
+// getDetail(category) can return a line of text to show below the name.
+const CategoryGrid = ({ categories, getDetail, onEdit, onDelete }) => (
   <ul className={GRID}>
     {categories.map((category) => (
       <li
@@ -25,7 +26,10 @@ const CategoryGrid = ({ categories, onEdit, onDelete }) => (
         <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-tint">
           <CategoryIcon name={category.icon} className="size-6" />
         </span>
-        <span className="min-w-0 flex-1 font-bold wrap-anywhere">{category.name}</span>
+        <span className="min-w-0 flex-1 wrap-anywhere">
+          <strong>{category.name}</strong>
+          {getDetail && <span className="block text-sm text-muted">{getDetail(category)}</span>}
+        </span>
         {onEdit && onDelete && (
           <span className="flex text-muted">
             <button

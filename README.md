@@ -3,9 +3,10 @@
 A MERN web application for recording income and expenses, setting budgets and understanding spending.
 Web Engineering course project.
 
-**Current state: Phase 8, reports.** The project foundation, authentication with USER/ADMIN roles,
+**Current state: Phase 9, admin.** The project foundation, authentication with USER/ADMIN roles,
 categories, income and expense records, monthly budgets with alerts, savings goals, an analytics page
-with charts, and PDF and CSV reports are in place. The remaining module (admin) is added in a later phase.
+with charts, PDF and CSV reports, and an admin area are in place.
+These are all modules of the proposal.
 
 ## Requirements
 
@@ -179,7 +180,8 @@ Postman ignores CORS, so test CORS with the frontend: the home page footer shoul
 
 ### Make someone an admin
 
-Nobody can choose the ADMIN role while registering. Register the account normally, then:
+Nobody can choose the ADMIN role while registering. Register the first admin's account
+normally, then run this. Later admins can be chosen in the admin area.
 
 ```powershell
 cd backend
@@ -314,6 +316,26 @@ All endpoints need a token.
 - A file has 5,000 transactions at most.
 - The PDF uses the Vazirmatn font (`backend/assets/fonts`, SIL Open Font License), because it has
   Latin and Urdu letters.
+
+## Admin
+
+All endpoints need the token of an ADMIN. Everybody else gets `403`.
+
+| Endpoint | Result |
+| --- | --- |
+| `GET /api/admin/statistics` | `200`, counts of users and records, sign-ups per month, top categories |
+| `GET /api/admin/users` | `200`, `{ users, pagination }`. Optional: `search`, `role`, `status` (`active` or `blocked`), `page`, `limit` |
+| `PATCH /api/admin/users/:id` | `200`. Send `role`, `isBlocked` or both |
+| `GET /api/admin/categories` | `200`, the default categories with their number of transactions |
+| `POST /api/admin/categories` | `201`. Send `name`, `type` and, if wanted, `icon` |
+| `PATCH /api/admin/categories/:id` | `200`. Send `name`, `icon` or both |
+| `DELETE /api/admin/categories/:id` | `200` |
+
+- A blocked user is logged out at once and cannot log in. The records are kept.
+- Admins cannot change their own role or block themselves.
+- A default category stays while users have transactions or budgets in it, and so does the last one
+  of each type (`409`).
+- Admins see counts only, never amounts, notes or the names of custom categories.
 
 ## Automated tests
 

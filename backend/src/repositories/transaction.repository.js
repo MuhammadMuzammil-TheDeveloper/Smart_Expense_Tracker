@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Transaction } from '../models/transaction.model.js';
+import { escapeRegex } from '../utils/regex.js';
 
 const CATEGORY_FIELDS = 'name type icon';
 
@@ -9,8 +10,6 @@ const SORT_ORDERS = {
   highest: { amount: -1, date: -1, _id: -1 },
   lowest: { amount: 1, date: -1, _id: -1 },
 };
-
-const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Leaves out the limits that were not given, and the whole condition when neither was.
 const range = (min, max) => {
@@ -101,3 +100,21 @@ export const deleteOwned = (id, userId) => Transaction.deleteOne({ _id: id, user
 
 export const countByCategory = (userId, categoryId) =>
   Transaction.countDocuments({ userId, categoryId });
+
+// The functions below count the records of all users, for admins.
+
+const countBy = (field, ids) =>
+  Transaction.aggregate([
+    { $match: { [field]: { $in: ids } } },
+    { $group: { _id: `$${field}`, count: { $sum: 1 } } },
+  ]);
+
+// Both return one entry per id that has transactions: { _id, count: 3 }
+export const countByUsers = (userIds) => countBy('userId', userIds);
+export const countByCategories = (categoryIds) => countBy('categoryId', categoryIds);
+
+export const countAll = () => Transaction.estimatedDocumentCount();
+
+// Users who recorded something after "since"
+export const countActiveUsers = async (since) =>
+  (await Transaction.distinct('userId', { createdAt: { $gte: since } })).length;

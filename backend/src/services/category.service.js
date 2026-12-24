@@ -55,9 +55,10 @@ export const createCategory = async (userId, { name, type, icon }) => {
 };
 
 export const updateCategory = async (id, userId, changes) => {
-  const { type } = await getOwnCategory(id, userId);
+  const { type, name } = await getOwnCategory(id, userId);
 
-  if (changes.name) {
+  // An admin may have added a default with this name later. The user can still keep the old name.
+  if (changes.name && changes.name.toLowerCase() !== name.toLowerCase()) {
     await ensureNotDefaultName({ type, name: changes.name });
   }
 
@@ -101,4 +102,71 @@ export const ensureDefaultCategories = async () => {
     // Another server added them at the same moment.
     if (!isDuplicateKeyError(error)) throw error;
   }
+};
+
+// The functions below are for admins. They change the default categories, which all users share.
+
+const defaultNameTakenError = (type) => {
+  const message = `There is already a default ${type} category with this name`;
+  return new ApiError(409, message, [{ field: 'name', message }]);
+};
+
+const toAdminCategory = (category, transactionCount) => ({
+  ...toPublicCategory(category),
+  transactionCount,
+});
+
+// With the number of transactions of all users in each category.
+export const listDefaultCategories = async () => {
+  const categories = await categoryRepository.findDefaults();
+  const counts = await transactionRepository.countByCategories(categories.map(({ _id }) => _id));
+  return categories.map((category) =>
+    toAdminCategory(category, counts.find(({ _id }) => String(_id) === category.id)?.count ?? 0)
+  );
+};
+
+export const createDefaultCategory = async ({ name, type, icon }) => {
+  try {
+    const category = await categoryRepository.createCategory({ userId: null, name, type, icon });
+    return toAdminCategory(category, 0);
+  } catch (error) {
+    throw isDuplicateKeyError(error) ? defaultNameTakenError(type) : error;
+  }
+};
+
+export const updateDefaultCategory = async (id, changes) => {
+  // Custom categories belong to their users, so for an admin they do not exist.
+  const category = await categoryRepository.findDefaultById(id);
+  if (!category) throw new ApiError(404, 'Category not found');
+
+  let updated;
+  try {
+    updated = await categoryRepository.updateOwned(id, null, changes);
+  } catch (error) {
+    throw isDuplicateKeyError(error) ? defaultNameTakenError(category.type) : error;
+  }
+  if (!updated) throw new ApiError(404, 'Category not found');
+
+  const [entry] = await transactionRepository.countByCategories([updated._id]);
+  return toAdminCategory(updated, entry?.count ?? 0);
+};
+
+export const deleteDefaultCategory = async (id) => {
+  const category = await categoryRepository.findDefaultById(id);
+  if (!category) throw new ApiError(404, 'Category not found');
+
+  const [[transactions], hasBudget, sameType] = await Promise.all([
+    transactionRepository.countByCategories([category._id]),
+    budgetRepository.existsForCategory(id),
+    categoryRepository.countDefaults(category.type),
+  ]);
+  if (transactions || hasBudget) {
+    throw new ApiError(409, 'Users have transactions or budgets in this category, so it must stay.');
+  }
+  // New users need something to choose from.
+  if (sameType === 1) {
+    throw new ApiError(409, `Keep at least one default ${category.type} category.`);
+  }
+
+  await categoryRepository.deleteOwned(id, null);
 };

@@ -31,3 +31,12 @@ export const createDefaults = async (categories) => {
     { ordered: false }
   );
 };
+
+export const findDefaults = () =>
+  Category.find({ userId: null }).collation(NAME_COLLATION).sort({ name: 1 });
+
+export const findDefaultById = (id) => Category.findOne({ _id: id, userId: null });
+
+export const countDefaults = (type) => Category.countDocuments({ userId: null, type });
+
+export const countCustom = () => Category.countDocuments({ userId: { $ne: null } });

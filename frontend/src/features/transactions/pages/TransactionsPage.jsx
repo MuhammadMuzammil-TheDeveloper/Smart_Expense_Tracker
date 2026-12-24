@@ -1,7 +1,8 @@
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import Message from '../../../components/Message.jsx';
+import Pagination from '../../../components/Pagination.jsx';
 import Toast from '../../../components/Toast.jsx';
 import { useCategories } from '../../categories/hooks/useCategories.js';
 import DeleteTransactionDialog from '../components/DeleteTransactionDialog.jsx';
@@ -117,31 +118,7 @@ const TransactionsPage = () => {
             />
           )}
 
-          {totalPages > 1 && (
-            <nav aria-label="Pages" className="mt-8 flex items-center justify-center gap-4">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => goToPage(page - 1)}
-                aria-label="Previous page"
-                className="button-secondary px-3"
-              >
-                <ChevronLeft aria-hidden="true" className="size-5" />
-              </button>
-              <p>
-                Page {page} of {totalPages}
-              </p>
-              <button
-                type="button"
-                disabled={page >= totalPages}
-                onClick={() => goToPage(page + 1)}
-                aria-label="Next page"
-                className="button-secondary px-3"
-              >
-                <ChevronRight aria-hidden="true" className="size-5" />
-              </button>
-            </nav>
-          )}
+          <Pagination page={page} totalPages={totalPages} onChange={goToPage} />
         </div>
       )}
 

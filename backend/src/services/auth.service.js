@@ -52,6 +52,10 @@ export const login = async ({ email, password }) => {
   if (!user || !isPasswordCorrect) {
     throw new ApiError(401, 'Email or password is incorrect');
   }
+  // Said only after the correct password, so strangers learn nothing about the account.
+  if (user.isBlocked) {
+    throw new ApiError(403, 'This account is blocked. Contact the administrator.');
+  }
 
   return createSession(user);
 };
@@ -66,7 +70,7 @@ export const getUserFromToken = async (token) => {
 
   // Reading the user each time means role changes and logouts apply immediately.
   const user = await userRepository.findById(payload.sub);
-  if (!user || user.tokenVersion !== payload.tokenVersion) {
+  if (!user || user.isBlocked || user.tokenVersion !== payload.tokenVersion) {
     throw new ApiError(401, 'Your session has expired. Please log in again.');
   }
 
