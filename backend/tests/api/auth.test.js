@@ -118,3 +118,43 @@ describe('tokens', () => {
     expect((await user.get('/auth/me')).body.data.user.role).toBe('ADMIN');
   });
 });
+
+describe('profile', () => {
+  test('changes the name, and nothing else', async () => {
+    const user = await createUser();
+    const { status, body } = await user.patch('/auth/me', { name: '  Sara   Khan ' });
+    expect(status).toBe(200);
+    expect(body.data.user).toMatchObject({ name: 'Sara Khan', email: user.email, role: 'USER' });
+    expect((await user.get('/auth/me')).body.data.user.name).toBe('Sara Khan');
+
+    expect((await user.patch('/auth/me', { name: 'Sara', role: 'ADMIN' })).status).toBe(400);
+    expect((await user.patch('/auth/me', { email: 'new@example.com' })).status).toBe(400);
+    expect(errorsOf(await user.patch('/auth/me', { name: '\u200b\u3164' }))).toEqual({
+      name: 'Enter your name',
+    });
+    expect((await api().patch('/auth/me', { name: 'Sara' })).status).toBe(401);
+  });
+
+  test('a new password needs the current one and ends the other sessions', async () => {
+    const user = await createUser();
+    const change = (currentPassword, newPassword) =>
+      user.post('/auth/change-password', { currentPassword, newPassword });
+
+    const wrong = await change('wrong', 'newpass123');
+    expect(wrong.status).toBe(400);
+    expect(errorsOf(wrong)).toEqual({ currentPassword: 'This is not your current password' });
+    expect((await change(PASSWORD, 'short')).status).toBe(400);
+    expect((await change(PASSWORD, PASSWORD)).status).toBe(400);
+    expect((await user.get('/auth/me')).status).toBe(200);
+
+    const { status, body } = await change(PASSWORD, 'newpass123');
+    expect(status).toBe(200);
+    expect(JSON.stringify(body)).not.toContain('$2b$');
+    expect((await user.get('/auth/me')).status).toBe(401);
+    expect((await api(body.data.token).get('/auth/me')).status).toBe(200);
+
+    const logIn = (password) => api().post('/auth/login', { email: user.email, password });
+    expect((await logIn(PASSWORD)).status).toBe(401);
+    expect((await logIn('newpass123')).status).toBe(200);
+  });
+});

@@ -1,4 +1,5 @@
 import Message from '../../../components/Message.jsx';
+import Skeleton from '../../../components/Skeleton.jsx';
 
 // What to show while there is nothing to show yet, or when loading failed.
 const LoadState = ({ error, onRetry }) =>
@@ -10,9 +11,8 @@ const LoadState = ({ error, onRetry }) =>
       </button>
     </div>
   ) : (
-    <div role="status" className="mt-8">
-      <span className="sr-only">Loading</span>
-      <div aria-hidden="true" className="h-64 rounded-2xl bg-line/50 motion-safe:animate-pulse" />
+    <div className="mt-8">
+      <Skeleton label="Loading" className="h-64" />
     </div>
   );
 

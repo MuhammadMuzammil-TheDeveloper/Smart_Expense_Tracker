@@ -18,10 +18,18 @@
   --color-on-primary: #ffffff;
   /* Large dark panels: sidebar, login artwork, savings panel */
   --color-brand: #0f3b3a;
+  --color-brand-light: #1d5f58;
+
+  /* Amounts of income in lists. Darker than the chart colour, so small text is easy to read. */
+  --color-income-text: #1f62b3;
 
   --color-safe: #2c9d74;
   --color-warn: #f0b429;
   --color-over: #c0392b;
+
+  --shadow-card: 0 1px 2px rgb(9 48 46 / 0.06), 0 14px 32px -20px rgb(9 48 46 / 0.3);
+  /* Starts fast and settles gently. Used by all movement. */
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /*
@@ -52,6 +60,9 @@
   --color-primary: #74d6ab;
   --color-on-primary: #08201f;
   --color-brand: #12393a;
+  --color-brand-light: #1b5550;
+
+  --color-income-text: #84b6f6;
 
   --color-safe: #4fc493;
   --color-over: #f0806d;
@@ -76,25 +87,50 @@
 }
 
 @layer components {
+  .page-title {
+    @apply text-4xl font-extrabold tracking-tight text-balance wrap-anywhere sm:text-5xl;
+  }
+
   .button-primary {
-    @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-6 font-bold text-on-primary hover:bg-primary/88 disabled:cursor-default disabled:opacity-60;
+    @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-6 font-bold text-on-primary shadow-[0_8px_20px_-8px_var(--color-primary)] transition duration-200 ease-settle hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-10px_var(--color-primary)] active:translate-y-0 active:scale-97 disabled:pointer-events-none disabled:opacity-60;
   }
 
   .button-secondary {
-    @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-line px-6 font-bold hover:border-muted disabled:cursor-default disabled:opacity-60;
+    @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-line px-6 font-bold transition duration-200 ease-settle hover:border-muted hover:bg-surface active:scale-97 disabled:pointer-events-none disabled:opacity-60;
   }
 
   .icon-button {
-    @apply grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg hover:bg-tint;
+    @apply grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg transition duration-200 ease-settle hover:bg-tint active:scale-90;
   }
 
   .text-link {
-    @apply font-bold text-ink underline underline-offset-4;
+    @apply font-bold text-ink underline decoration-2 underline-offset-4 decoration-line transition-colors hover:decoration-ink;
+  }
+
+  .card {
+    @apply min-w-0 rounded-2xl bg-surface p-5 shadow-card sm:p-7;
+  }
+
+  /* The coloured tile behind a category icon. --hue comes from categoryIcons.js. */
+  .category-tile {
+    background: oklch(93% 0.045 var(--hue));
+    color: oklch(38% 0.095 var(--hue));
+  }
+
+  :root[data-theme='dark'] .category-tile {
+    background: oklch(33% 0.055 var(--hue));
+    color: oklch(88% 0.075 var(--hue));
+  }
+
+  .skeleton {
+    @apply overflow-hidden bg-line/50;
   }
 
   /* Anything placed on a brand panel */
   .brand-panel {
-    @apply bg-brand text-white;
+    @apply text-white;
+    background: radial-gradient(120% 140% at 100% 0%, var(--color-brand-light), transparent 60%)
+      var(--color-brand);
 
     :focus-visible {
       @apply outline-white;
@@ -103,17 +139,209 @@
 
   .dialog::backdrop {
     background: rgb(4 20 20 / 0.6);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .dialog[open] {
-      animation: dialog-in 180ms ease-out;
-    }
+    backdrop-filter: blur(3px);
   }
 }
 
+/*
+  Movement. Everything is inside this media query, so people who ask their device for less
+  movement get none. Set --i on an element to let it follow the ones before it.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  @layer components {
+    /* A part of the page arrives. */
+    .enter {
+      animation: enter 480ms var(--ease-settle) backwards;
+      animation-delay: calc(min(var(--i, 0), 12) * 50ms);
+    }
+
+    /* A bar fills from its left end, a column from its foot. */
+    .grow-x {
+      transform-origin: left;
+      animation: grow-x 800ms var(--ease-settle) backwards;
+      animation-delay: calc(min(var(--i, 0), 12) * 60ms + 120ms);
+    }
+    .grow-y {
+      transform-origin: bottom;
+      animation: grow-y 700ms var(--ease-settle) backwards;
+      animation-delay: calc(var(--i, 0) * var(--step, 60ms) + 120ms);
+    }
+
+    .fade {
+      animation: fade 500ms ease-out backwards;
+      animation-delay: var(--delay, 0ms);
+    }
+    .goal-ring {
+      transition: stroke-dashoffset 900ms var(--ease-settle);
+      animation: draw 1000ms var(--ease-settle) backwards;
+    }
+    .pop {
+      animation: pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+      animation-delay: var(--delay, 0ms);
+    }
+    .shake {
+      animation: shake 380ms ease-in-out;
+    }
+
+    .skeleton::after {
+      content: '';
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, var(--color-surface), transparent);
+      opacity: 0.6;
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
+
+    .dialog[open] {
+      animation: dialog-in 320ms var(--ease-settle);
+    }
+    .dialog[open]::backdrop {
+      animation: fade 220ms ease-out;
+    }
+    /* On a phone, a dialog is a sheet that comes up from the bottom edge. */
+    @media (width < 40rem) {
+      .dialog[open] {
+        animation-name: sheet-up;
+      }
+    }
+    .menu-sheet[open] {
+      animation: sheet-left 320ms var(--ease-settle);
+    }
+
+    .toast {
+      animation: toast-in 420ms cubic-bezier(0.3, 1.4, 0.5, 1);
+    }
+    .toast-time {
+      transform-origin: left;
+      animation: grow-x linear reverse forwards;
+    }
+
+    .confetti {
+      animation: confetti var(--time) cubic-bezier(0.15, 0.7, 0.5, 1) forwards;
+    }
+  }
+
+  /* Clicks reach the page while it still moves. */
+  ::view-transition {
+    pointer-events: none;
+  }
+  ::view-transition-old(page) {
+    animation: fade 120ms ease-in reverse forwards;
+  }
+  ::view-transition-new(page) {
+    animation: enter 300ms var(--ease-settle);
+  }
+  ::view-transition-group(active-item) {
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-settle);
+  }
+
+  /* The other theme spreads out from the button that was pressed. See useTheme.js. */
+  :root[data-theme-change]::view-transition-old(root) {
+    animation: none;
+  }
+  :root[data-theme-change]::view-transition-new(root) {
+    animation: reveal 520ms ease-in-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--length);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
 @keyframes dialog-in {
   from {
-    transform: translateY(12px);
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-left {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+  }
+}
+@keyframes confetti {
+  from {
+    transform: translate(0, 0) rotate(0);
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(var(--turn));
+  }
+}
+@keyframes reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+  }
+  to {
+    clip-path: circle(150% at var(--reveal-x) var(--reveal-y));
   }
 }

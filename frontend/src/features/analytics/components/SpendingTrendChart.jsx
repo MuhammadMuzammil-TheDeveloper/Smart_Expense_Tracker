@@ -54,7 +54,8 @@ const SpendingTrendChart = ({ months }) => {
             fillOpacity={0.1}
             dot={{ r: 4, fill: EXPENSE_COLOR, fillOpacity: 1, stroke: 'var(--color-surface)', strokeWidth: 2 }}
             activeDot={{ r: 6, stroke: 'var(--color-surface)', strokeWidth: 2 }}
-            isAnimationActive={false}
+            isAnimationActive="auto"
+            animationDuration={900}
           />
         </AreaChart>
       </ResponsiveContainer>

@@ -10,7 +10,7 @@ const IconPicker = ({ defaultValue }) => (
         <label
           key={name}
           title={label}
-          className="grid h-11 cursor-pointer place-items-center rounded-md border-2 border-line bg-surface hover:border-muted has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+          className="grid h-11 cursor-pointer place-items-center rounded-md border-2 border-line bg-surface transition duration-200 ease-settle hover:border-muted motion-safe:has-checked:scale-108 has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
         >
           <input
             type="radio"

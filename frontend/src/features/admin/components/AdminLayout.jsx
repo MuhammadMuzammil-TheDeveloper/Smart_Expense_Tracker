@@ -14,14 +14,14 @@ const AdminLayout = () => {
 
   return (
     <>
-      <h1 className="text-4xl font-extrabold tracking-tight">Admin</h1>
-      <nav aria-label="Admin" className="mt-6 flex w-fit rounded-lg bg-line/60 p-1">
+      <h1 className="page-title">Admin</h1>
+      <nav aria-label="Admin" className="mt-6 flex w-fit rounded-xl bg-line/60 p-1">
         {tabs.map(({ to, label, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
-            className="grid h-10 place-items-center rounded-md px-3 font-bold text-muted hover:text-ink aria-[current=page]:bg-surface aria-[current=page]:text-ink sm:px-5"
+            className="grid h-10 place-items-center rounded-lg px-3 font-bold text-muted transition-colors hover:text-ink aria-[current=page]:bg-surface aria-[current=page]:text-ink sm:px-5"
           >
             {label}
           </NavLink>

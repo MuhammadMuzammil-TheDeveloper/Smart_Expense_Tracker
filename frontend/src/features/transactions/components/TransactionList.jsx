@@ -1,16 +1,12 @@
+import Skeleton from '../../../components/Skeleton.jsx';
 import { formatDay } from '../../../utils/dates.js';
 import TransactionRow from './TransactionRow.jsx';
 
-const LIST = 'divide-y divide-line rounded-xl bg-surface px-4 sm:px-5';
+const LIST = 'divide-y divide-line rounded-2xl bg-surface px-4 shadow-card sm:px-6';
 
 export const TransactionListSkeleton = () => (
-  <div role="status" className="mt-6">
-    <span className="sr-only">Loading transactions</span>
-    <div aria-hidden="true" className="grid gap-3">
-      {Array.from({ length: 5 }, (_, index) => (
-        <div key={index} className="h-17 rounded-xl bg-line/50 motion-safe:animate-pulse" />
-      ))}
-    </div>
+  <div className="mt-6">
+    <Skeleton label="Loading transactions" count={5} className="h-17" gridClassName="grid gap-3" />
   </div>
 );
 
@@ -19,10 +15,11 @@ const TransactionList = ({ transactions, groupByDay, onEdit, onDelete }) => {
   if (!groupByDay) {
     return (
       <ul className={`mt-6 ${LIST}`}>
-        {transactions.map((transaction) => (
+        {transactions.map((transaction, index) => (
           <TransactionRow
             key={transaction.id}
             transaction={transaction}
+            index={index}
             showDate
             onEdit={onEdit}
             onDelete={onDelete}
@@ -36,10 +33,11 @@ const TransactionList = ({ transactions, groupByDay, onEdit, onDelete }) => {
     <section key={date} className="mt-6">
       <h2 className="mb-2 font-bold text-muted">{formatDay(date)}</h2>
       <ul className={LIST}>
-        {ofDay.map((transaction) => (
+        {ofDay.map((transaction, index) => (
           <TransactionRow
             key={transaction.id}
             transaction={transaction}
+            index={index}
             onEdit={onEdit}
             onDelete={onDelete}
           />

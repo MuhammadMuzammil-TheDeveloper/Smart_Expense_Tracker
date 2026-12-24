@@ -11,6 +11,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const ACTIVE_DAYS = 30;
 const SIGNUP_MONTHS = 6;
 const TOP_CATEGORIES = 5;
+const ACTIVE_ADMINS = { role: 'ADMIN', status: 'active' };
 
 // Admins see who uses the application and how much, but never amounts, notes or other records.
 const toAdminUser = ({ id, name, email, role, isBlocked, createdAt }, transactionCount) => ({
@@ -45,8 +46,17 @@ export const updateUser = async (id, adminId, changes) => {
     throw new ApiError(403, 'You cannot change your own role or block yourself');
   }
 
-  const user = await userRepository.updateAccess(id, changes);
+  const before = await userRepository.findById(id);
+  const user = before && (await userRepository.updateAccess(id, changes));
   if (!user) throw new ApiError(404, 'User not found');
+
+  // Two admins can remove each other at the same moment. Checked after the change, because
+  // a check before it would not see the change of the other admin.
+  const removesAdmin = changes.role === 'USER' || changes.isBlocked;
+  if (removesAdmin && (await userRepository.countMatching(ACTIVE_ADMINS)) === 0) {
+    await userRepository.updateAccess(id, { role: before.role, isBlocked: before.isBlocked });
+    throw new ApiError(409, 'At least one admin must remain');
+  }
 
   const [entry] = await transactionRepository.countByUsers([user._id]);
   return toAdminUser(user, entry?.count ?? 0);

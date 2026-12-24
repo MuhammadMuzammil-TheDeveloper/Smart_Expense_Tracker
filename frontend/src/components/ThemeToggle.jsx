@@ -13,7 +13,7 @@ const ThemeToggle = ({ className = 'icon-button' }) => {
       aria-label={isDark ? 'Use light mode' : 'Use dark mode'}
       className={className}
     >
-      <Icon aria-hidden="true" className="size-5" />
+      <Icon key={theme} aria-hidden="true" className="size-5" />
     </button>
   );
 };

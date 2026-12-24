@@ -9,41 +9,49 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router';
 import BudgetDemo from '../components/BudgetDemo.jsx';
+import MonthStory from '../components/MonthStory.jsx';
 import { useAuth } from '../features/auth/hooks/useAuth.js';
 
 const features = [
   {
     Icon: ReceiptText,
+    hue: 245,
     title: 'Income and expenses',
     description: 'Record each amount in seconds, then search and filter.',
   },
   {
     Icon: ShieldCheck,
+    hue: 170,
     title: 'A private account',
     description: 'Only you can see your records. No bank access is needed.',
   },
   {
     Icon: Shapes,
+    hue: 295,
     title: 'Your own categories',
     description: 'Start with the common ones and add what fits your life.',
   },
   {
     Icon: BellRing,
+    hue: 55,
     title: 'Budgets with alerts',
     description: 'Hear about it at 80% of a limit and again at 100%.',
   },
   {
     Icon: Target,
+    hue: 340,
     title: 'Savings goals',
     description: 'Set an amount and a date, and see what to save each month.',
   },
   {
     Icon: ChartNoAxesColumn,
+    hue: 220,
     title: 'Charts',
     description: 'See monthly trends and where your money goes.',
   },
   {
     Icon: FileDown,
+    hue: 10,
     title: 'Reports',
     description: 'Download any month or date range as a PDF or CSV file.',
   },
@@ -55,7 +63,7 @@ const HomePage = () => {
   return (
     <>
       <section className="grid items-center gap-12 pt-8 pb-20 sm:pt-14 lg:grid-cols-2 lg:gap-16 lg:pb-28">
-        <div>
+        <div className="enter">
           <h1 className="text-5xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl xl:text-7xl">
             Know you are near the limit before you cross it
           </h1>
@@ -65,32 +73,41 @@ const HomePage = () => {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             {user ? (
-              <Link to="/overview" className="button-primary">
+              <Link to="/overview" viewTransition className="button-primary">
                 Open your overview
               </Link>
             ) : (
               <>
-                <Link to="/register" className="button-primary">
+                <Link to="/register" viewTransition className="button-primary">
                   Create an account
                 </Link>
-                <Link to="/login" className="button-secondary">
+                <Link to="/login" viewTransition className="button-secondary">
                   Log in
                 </Link>
               </>
             )}
           </div>
         </div>
-        <BudgetDemo />
+        <div className="enter" style={{ '--i': 3 }}>
+          <BudgetDemo />
+        </div>
       </section>
 
-      <section className="border-t border-line pt-14">
-        <h2 className="text-2xl font-extrabold tracking-tight">What you can do</h2>
-        <ul className="mt-7 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map(({ Icon, title, description }) => (
+      <MonthStory />
+
+      <section className="pt-20">
+        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">What you can do</h2>
+        <ul className="mt-9 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map(({ Icon, hue, title, description }) => (
             <li key={title} className="flex gap-4">
-              <Icon aria-hidden="true" className="mt-0.5 size-6 shrink-0" />
+              <span
+                style={{ '--hue': hue }}
+                className="category-tile grid size-12 shrink-0 place-items-center rounded-xl"
+              >
+                <Icon aria-hidden="true" className="size-6" />
+              </span>
               <div>
-                <h3 className="font-bold">{title}</h3>
+                <h3 className="text-lg font-bold">{title}</h3>
                 <p className="mt-1 text-muted">{description}</p>
               </div>
             </li>

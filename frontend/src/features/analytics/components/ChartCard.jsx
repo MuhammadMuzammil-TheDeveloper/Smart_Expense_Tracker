@@ -4,7 +4,7 @@ const ChartCard = ({ title, note, children }) => {
   const titleId = useId();
 
   return (
-    <section aria-labelledby={titleId} className="min-w-0 rounded-2xl bg-surface p-5 sm:p-7">
+    <section aria-labelledby={titleId} className="card enter">
       <h2 id={titleId} className="text-xl font-bold">
         {title}
       </h2>

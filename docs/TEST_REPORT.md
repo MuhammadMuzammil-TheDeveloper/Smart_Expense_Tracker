@@ -7,13 +7,16 @@ Node.js 24, against a local MongoDB server and the production build of the front
 
 | Part | Tool | Result |
 | --- | --- | --- |
-| Backend unit and API tests | Jest, Supertest | 247 of 247 passed (15 files) |
-| Frontend tests | Vitest, React Testing Library | 25 of 25 passed (6 files) |
+| Backend unit and API tests | Jest, Supertest | 270 of 270 passed (20 files) |
+| Frontend tests | Vitest, React Testing Library | 35 of 35 passed (8 files) |
 | Code rules | ESLint, backend and frontend | No findings |
 | Full user flow in production mode | Chrome 159, Edge 159 | Passed, see note 1 |
 | Responsive layout | Chrome, 96 page views | Passed, after one fix |
 | Usability test with people | Manual | **Open, see below** |
 | Deployed version | Manual | **Open, see below** |
+
+The later audit, the corrected bugs and the tests of the new design are in
+[QA_AUDIT_REPORT.md](QA_AUDIT_REPORT.md).
 
 Repeat the automated tests with `npm run lint` and `npm test` in `backend` and in `frontend`.
 
@@ -56,8 +59,8 @@ of the script, but watch for it in the usability test.
 | No real `.env` file, database URI or key found in the Git history | Pass |
 | `npm audit --omit=dev` | 0 known problems |
 
-`npm audit` with development tools reports 19 moderate problems in the backend's test and development
-packages. They are not installed on the server.
+`npm audit` with development tools reports 0 as well. `overrides` in `backend/package.json` brings in
+the corrected versions of `glob` and `minimatch`, which Jest and nodemon use.
 
 ## Performance
 

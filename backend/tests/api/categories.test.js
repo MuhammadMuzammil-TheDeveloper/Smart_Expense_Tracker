@@ -88,3 +88,15 @@ test('deletes only what is not in use, together with its budgets', async () => {
   expect((await user.delete(`/categories/${id}`)).status).toBe(404);
   expect((await user.get('/budgets?month=2026-12')).body.data.budgets).toHaveLength(0);
 });
+
+test('refuses a name that nobody can see, and removes hidden characters', async () => {
+  const user = await createUser();
+  const create = (name) => user.post('/categories', { name, type: 'expense' });
+  for (const name of ['\u200b\u200b', '\u3164', '\u2800', '\u200d', '\ufeff ']) {
+    expect((await create(name)).status).toBe(400);
+  }
+  expect((await create('Pe\u200bts')).body.data.category.name).toBe('Pets');
+  expect((await create('Fo\u200bod')).status).toBe(409);
+  // Urdu needs the zero-width non-joiner, some emoji need the joiner.
+  expect((await create('گھر\u200cکا')).body.data.category.name).toBe('گھر\u200cکا');
+});

@@ -3,6 +3,25 @@
 
 const RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
 
+// These letters are all in the font, so most texts need no closer look.
+const ALWAYS_PRINTABLE = /^[\x20-\x7e\s]*$/;
+const segmenter = new Intl.Segmenter();
+
+// Puts "?" where the current font has no picture for a character, such as an emoji.
+export const replaceMissingCharacters = (doc, text) => {
+  if (ALWAYS_PRINTABLE.test(text)) return text;
+
+  // PDFKit has no public method for this question.
+  const { font } = doc._font;
+  const isPrintable = (character) =>
+    /^[\s\u200c\u200d]$/u.test(character) || font.hasGlyphForCodePoint(character.codePointAt(0));
+
+  // An emoji can consist of several code points, but should become one "?".
+  return Array.from(segmenter.segment(text), ({ segment }) =>
+    [...segment].every(isPrintable) ? segment : '?'
+  ).join('');
+};
+
 // Splits text into lines of words that fit the width.
 const wrapWords = (doc, text, width) => {
   const words = text

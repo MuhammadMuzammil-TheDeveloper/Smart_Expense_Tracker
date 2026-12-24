@@ -1,13 +1,10 @@
 import Joi from 'joi';
-import { amountField, calendarDateField } from './common.validator.js';
+import { amountField, calendarDateField, visibleTextField } from './common.validator.js';
 
-const title = Joi.string()
-  .trim()
-  .replace(/\s+/g, ' ')
+const title = visibleTextField('Enter a title')
   .max(60)
   .messages({
     'any.required': 'Enter a title',
-    'string.empty': 'Enter a title',
     'string.max': 'Title must be 60 characters or fewer',
   });
 

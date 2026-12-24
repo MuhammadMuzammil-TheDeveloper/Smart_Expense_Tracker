@@ -25,7 +25,7 @@ const CheckingSession = () => {
 
 // Pages inside this route need a logged-in user.
 export const RequireAuth = () => {
-  const { status, reload } = useAuth();
+  const { status, notice, reload } = useAuth();
   const location = useLocation();
 
   if (status === 'loading') return <CheckingSession />;
@@ -33,7 +33,7 @@ export const RequireAuth = () => {
   if (status === 'unavailable') {
     return (
       <section className="mx-auto max-w-xl px-5 py-24">
-        <h1 className="text-4xl font-extrabold tracking-tight">Your login could not be checked</h1>
+        <h1 className="page-title">Your login could not be checked</h1>
         <p className="mt-4 text-lg text-muted">
           The server did not answer. You are still logged in on this device.
         </p>
@@ -46,7 +46,8 @@ export const RequireAuth = () => {
 
   if (status === 'signedOut') {
     // Remember the page, so logging in leads back to it.
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+    const from = location.pathname + location.search;
+    return <Navigate to="/login" replace state={{ from, notice }} />;
   }
 
   return <Outlet />;

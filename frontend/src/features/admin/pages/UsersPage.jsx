@@ -99,7 +99,7 @@ const UsersPage = () => {
               No user matches these filters.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-line rounded-2xl bg-surface px-5 sm:px-7">
+            <ul className="mt-3 divide-y divide-line rounded-2xl bg-surface px-5 shadow-card sm:px-7">
               {data.users.map((user) => (
                 <UserRow
                   key={user.id}

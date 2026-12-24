@@ -1,14 +1,11 @@
 import Joi from 'joi';
 import { CATEGORY_ICONS, CATEGORY_TYPES } from '../models/category.model.js';
+import { visibleTextField } from './common.validator.js';
 
-const name = Joi.string()
-  .trim()
-  // "Pet   food" becomes "Pet food"
-  .replace(/\s+/g, ' ')
+const name = visibleTextField('Enter a name')
   .max(30)
   .label('Name')
   .messages({
-    'string.empty': 'Enter a name',
     'string.max': 'Name must be 30 characters or fewer',
   });
 

@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import PDFDocument from 'pdfkit';
-import { drawText, getTextHeight } from '../utils/pdfText.js';
+import { drawText, getTextHeight, replaceMissingCharacters } from '../utils/pdfText.js';
 
 // The fonts built into PDF have only Latin letters. Vazirmatn also has all Urdu letters.
 const getFontPath = (name) =>
@@ -19,6 +19,8 @@ const MARGIN = 48;
 const FOOTER_HEIGHT = 30;
 const ROW_PADDING = 5;
 const TEXT_SIZE = 9;
+// How long the PDF may keep the server busy before other requests get a turn.
+const MAX_BUSY_MS = 25;
 
 const moneyFormatter = new Intl.NumberFormat('en-PK', {
   minimumFractionDigits: 2,
@@ -76,10 +78,12 @@ const drawHeading = (doc, text) => {
   doc.y += 6;
 };
 
+const letOthersRun = () => new Promise((resolveTurn) => setImmediate(resolveTurn));
+
 // Draws a table that continues on the next page, with its headings repeated.
 // columns: [{ label, width, align, wraps, getText(row) }], or with getShare(row) instead of getText
 // for a bar. "wraps" marks text that can need several lines.
-const drawTable = (doc, columns, rows) => {
+const drawTable = async (doc, columns, rows) => {
   const drawLine = (color) =>
     doc
       .moveTo(MARGIN, doc.y)
@@ -121,7 +125,12 @@ const drawTable = (doc, columns, rows) => {
     );
 
   drawHeadings();
+  let busySince = performance.now();
   for (const row of rows) {
+    if (performance.now() - busySince > MAX_BUSY_MS) {
+      await letOthersRun();
+      busySince = performance.now();
+    }
     if (doc.y + getRowHeight(row) > getBottom(doc)) {
       doc.addPage();
       drawHeadings();
@@ -154,11 +163,11 @@ const percentColumn = {
   getText: ({ percent }) => `${percent}%`,
 };
 
-const drawExpenses = (doc, categories) => {
+const drawExpenses = async (doc, categories) => {
   if (categories.length === 0) return;
   const largest = categories[0].amount;
   drawHeading(doc, 'Spending by category');
-  drawTable(
+  await drawTable(
     doc,
     [
       nameColumn,
@@ -170,24 +179,19 @@ const drawExpenses = (doc, categories) => {
   );
 };
 
-const drawIncome = (doc, categories) => {
+const drawIncome = async (doc, categories) => {
   if (categories.length === 0) return;
   drawHeading(doc, 'Income by category');
-  drawTable(doc, [{ ...nameColumn, width: 340 }, amountColumn, percentColumn], categories);
+  await drawTable(doc, [{ ...nameColumn, width: 340 }, amountColumn, percentColumn], categories);
 };
 
-const drawBudgets = (doc, budgets) => {
+const drawBudgets = async (doc, budgets) => {
   if (budgets.length === 0) return;
   drawHeading(doc, 'Budgets');
-  drawTable(
+  await drawTable(
     doc,
     [
-      {
-        label: 'Category',
-        width: 139,
-        wraps: true,
-        getText: ({ category }) => category?.name ?? 'Deleted category',
-      },
+      { ...nameColumn, width: 139 },
       { label: 'Limit', width: 120, align: 'right', getText: (row) => formatMoney(row.limitAmount) },
       { label: 'Spent', width: 120, align: 'right', getText: (row) => formatMoney(row.spent) },
       { label: 'Left', width: 120, align: 'right', getText: (row) => formatMoney(row.remaining) },
@@ -196,13 +200,13 @@ const drawBudgets = (doc, budgets) => {
   );
 };
 
-const drawTransactions = (doc, transactions) => {
+const drawTransactions = async (doc, transactions) => {
   drawHeading(doc, 'Transactions');
   if (transactions.length === 0) {
     doc.fillColor(COLORS.muted).font(REGULAR).fontSize(10).text('Nothing recorded in this period.');
     return;
   }
-  drawTable(
+  await drawTable(
     doc,
     [
       {
@@ -243,26 +247,48 @@ const drawPageNumbers = (doc) => {
   }
 };
 
-// Resolves to the finished file as a Buffer.
-export const createReportPdf = ({ report, transactions, userName }) =>
-  new Promise((resolvePdf, reject) => {
-    const doc = new PDFDocument({
-      size: 'A4',
-      margin: MARGIN,
-      bufferPages: true,
-      info: { Title: `Expense report, ${report.from} to ${report.to}`, Author: userName },
-    });
+// The transactions with texts that the font can show. Others would leave empty gaps.
+const toPrintable = (doc, transactions) =>
+  transactions.map((transaction) => ({
+    ...transaction,
+    category: replaceMissingCharacters(doc, transaction.category),
+    note: replaceMissingCharacters(doc, transaction.note),
+  }));
+
+const collect = (doc) =>
+  new Promise((resolveFile, reject) => {
     const chunks = [];
     doc.on('data', (chunk) => chunks.push(chunk));
-    doc.on('end', () => resolvePdf(Buffer.concat(chunks)));
+    doc.on('end', () => resolveFile(Buffer.concat(chunks)));
     doc.on('error', reject);
-
-    drawHeader(doc, report, userName);
-    drawTotals(doc, report.summary);
-    drawExpenses(doc, report.expenseCategories);
-    drawIncome(doc, report.incomeCategories);
-    drawBudgets(doc, report.budgets);
-    drawTransactions(doc, transactions);
-    drawPageNumbers(doc);
-    doc.end();
   });
+
+// Resolves to the finished file as a Buffer.
+export const createReportPdf = async ({ report, transactions, userName }) => {
+  const doc = new PDFDocument({
+    size: 'A4',
+    margin: MARGIN,
+    bufferPages: true,
+    info: { Title: `Expense report, ${report.from} to ${report.to}`, Author: userName },
+  });
+  const file = collect(doc);
+  doc.font(REGULAR);
+  const printable = (categories) =>
+    categories.map((row) => ({ ...row, name: replaceMissingCharacters(doc, row.name) }));
+
+  drawHeader(doc, report, replaceMissingCharacters(doc, userName));
+  drawTotals(doc, report.summary);
+  await drawExpenses(doc, printable(report.expenseCategories));
+  await drawIncome(doc, printable(report.incomeCategories));
+  await drawBudgets(
+    doc,
+    report.budgets.map((row) => ({
+      ...row,
+      name: replaceMissingCharacters(doc, row.category?.name ?? 'Deleted category'),
+    }))
+  );
+  await drawTransactions(doc, toPrintable(doc, transactions));
+  drawPageNumbers(doc);
+  doc.end();
+  return file;
+};

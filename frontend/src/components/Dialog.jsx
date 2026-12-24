@@ -24,7 +24,7 @@ const Dialog = ({ title, onClose, children }) => {
         event.preventDefault();
         onClose();
       }}
-      className="dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-page p-6 text-ink shadow-2xl sm:p-8"
+      className="dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl bg-page p-6 text-ink shadow-2xl max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-8"
     >
       <h2 id={titleId} className="text-2xl font-bold">
         {title}

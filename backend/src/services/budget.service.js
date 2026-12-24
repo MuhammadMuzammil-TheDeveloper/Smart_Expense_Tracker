@@ -85,9 +85,9 @@ export const listBudgets = async (userId, month) => {
 export const createBudget = async (userId, { categoryId, month, limitAmount }) => {
   await ensureExpenseCategory(categoryId, userId);
 
+  let budget;
   try {
-    const budget = await budgetRepository.createBudget({ userId, categoryId, month, limitAmount });
-    return withSpending(userId, budget);
+    budget = await budgetRepository.createBudget({ userId, categoryId, month, limitAmount });
   } catch (error) {
     if (isDuplicateKeyError(error)) {
       const message = 'This category already has a budget for this month';
@@ -95,6 +95,15 @@ export const createBudget = async (userId, { categoryId, month, limitAmount }) =
     }
     throw error;
   }
+
+  try {
+    // The category can be deleted at the same moment. See deleteUnlessNeeded in category.service.js.
+    await ensureExpenseCategory(categoryId, userId);
+  } catch (error) {
+    await budgetRepository.deleteOwned(budget.id, userId);
+    throw error;
+  }
+  return withSpending(userId, budget);
 };
 
 export const updateBudget = async (id, userId, changes) => {

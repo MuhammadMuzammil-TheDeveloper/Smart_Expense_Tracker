@@ -24,10 +24,10 @@ const TopCategories = ({ categories, from, to }) => {
   return (
     <ChartCard title="Top spending categories">
       <ol className="grid gap-4">
-        {shown.map(({ id, name, icon, amount, count }) => (
+        {shown.map(({ id, name, icon, amount, count }, index) => (
           <li key={id}>
             <div className="flex items-baseline justify-between gap-4">
-              <Link to={getLink(id)} className="flex min-w-0 items-center gap-2 font-bold underline-offset-4 hover:underline">
+              <Link to={getLink(id)} viewTransition className="flex min-w-0 items-center gap-2 font-bold underline-offset-4 hover:underline">
                 <CategoryIcon name={icon} className="size-4.5 shrink-0" />
                 <span className="wrap-anywhere">{name}</span>
               </Link>
@@ -35,8 +35,8 @@ const TopCategories = ({ categories, from, to }) => {
             </div>
             <div
               aria-hidden="true"
-              className="mt-2 h-3 rounded-r-sm bg-expense"
-              style={{ width: `${Math.max(1, (amount / largest) * 100)}%` }}
+              className="grow-x mt-2 h-3 rounded-r-sm bg-expense"
+              style={{ width: `${Math.max(1, (amount / largest) * 100)}%`, '--i': index }}
             />
             <p className="mt-1 text-sm text-muted">
               {count === 1 ? '1 transaction' : `${count} transactions`}

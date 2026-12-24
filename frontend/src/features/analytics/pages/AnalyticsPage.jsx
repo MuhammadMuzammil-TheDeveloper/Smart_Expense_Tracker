@@ -1,7 +1,10 @@
+import { ChartNoAxesColumn } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import EmptyState from '../../../components/EmptyState.jsx';
 import Message from '../../../components/Message.jsx';
 import SelectField from '../../../components/SelectField.jsx';
+import Skeleton from '../../../components/Skeleton.jsx';
 import {
   formatMonth,
   formatShortMonth,
@@ -29,7 +32,7 @@ const Charts = ({ data }) => {
   return (
     <>
       <TransactionSummary summary={summary} />
-      <div className="mt-6 grid items-start gap-6 xl:grid-cols-2">
+      <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <SpendingTrendChart months={months} />
         <IncomeExpenseChart months={months} />
         {categories.length > 0 ? (
@@ -65,7 +68,7 @@ const AnalyticsPage = () => {
     <>
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <h1 className="text-4xl font-extrabold tracking-tight">Analytics</h1>
+          <h1 className="page-title">Analytics</h1>
           <p className="mt-2 text-muted">
             {from === to ? formatMonth(from) : `${formatMonth(from)} to ${formatMonth(to)}`}
           </p>
@@ -89,28 +92,22 @@ const AnalyticsPage = () => {
         </div>
       )}
       {!data && !error && (
-        <div role="status" className="mt-8">
-          <span className="sr-only">Loading analytics</span>
-          <div
-            aria-hidden="true"
-            className="h-80 rounded-2xl bg-line/50 motion-safe:animate-pulse"
-          />
+        <div className="mt-8 grid gap-6">
+          <Skeleton label="Loading analytics" className="h-44" />
+          <Skeleton label="Loading charts" count={2} className="h-80" gridClassName="grid gap-6 xl:grid-cols-2" />
         </div>
       )}
 
       {data && !error && (
-        <div aria-busy={isLoading} className={`mt-8 ${isLoading ? 'opacity-60' : ''}`}>
+        <div aria-busy={isLoading} className={`mt-8 transition-opacity ${isLoading ? 'opacity-60' : ''}`}>
           {isEmpty ? (
-            <div className="rounded-2xl border-2 border-dashed border-line px-5 py-8 sm:px-8">
-              <p className="text-lg font-bold">Nothing recorded in this period</p>
-              <p className="mt-1 max-w-prose text-muted">
-                Your charts appear once there are transactions. Choose another period or{' '}
-                <Link to="/transactions" className="text-link">
-                  add a transaction
-                </Link>
-                .
-              </p>
-            </div>
+            <EmptyState Icon={ChartNoAxesColumn} title="Nothing recorded in this period">
+              Your charts appear once there are transactions. Choose another period or{' '}
+              <Link to="/transactions" viewTransition className="text-link">
+                add a transaction
+              </Link>
+              .
+            </EmptyState>
           ) : (
             <Charts data={data} />
           )}
@@ -125,7 +122,15 @@ const AnalyticsPage = () => {
         </p>
       )}
 
-      {budgets.data && (
+      {budgets.error && (
+        <div className="mt-6 grid justify-items-start gap-4">
+          <Message tone="error">Budgets could not be loaded. {budgets.error}</Message>
+          <button type="button" onClick={budgets.reload} className="button-secondary">
+            Load budgets again
+          </button>
+        </div>
+      )}
+      {budgets.data && !budgets.error && (
         <div className="mt-6">
           <BudgetOverview title="Budgets this month" budgets={budgets.data.budgets} />
         </div>

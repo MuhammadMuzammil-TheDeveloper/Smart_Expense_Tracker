@@ -21,6 +21,9 @@ export const updateOwned = (id, userId, changes) =>
 
 export const deleteOwned = (id, userId) => Category.deleteOne({ _id: id, userId });
 
+// Puts back a category exactly as it was, with the same id.
+export const restore = (category) => Category.create(category.toObject());
+
 export const hasDefaults = () => Category.exists({ userId: null });
 
 export const createDefaults = async (categories) => {

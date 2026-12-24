@@ -52,7 +52,7 @@ const CategoriesPage = () => {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-5">
-        <h1 className="text-4xl font-extrabold tracking-tight">Categories</h1>
+        <h1 className="page-title">Categories</h1>
         <button type="button" onClick={() => setDialog({ action: 'add' })} className="button-primary">
           <Plus aria-hidden="true" className="size-5" />
           Add category
@@ -81,7 +81,7 @@ const CategoriesPage = () => {
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search categories"
             aria-label="Search categories"
-            className="h-12 w-full rounded-lg bg-surface pr-3 pl-11 placeholder:text-muted"
+            className="h-12 w-full rounded-xl bg-surface pr-3 pl-11 shadow-card placeholder:text-muted"
           />
         </div>
       </div>
@@ -119,7 +119,7 @@ const CategoriesPage = () => {
               onDelete={(category) => setDialog({ action: 'delete', category })}
             />
           ) : (
-            <p className="mt-4 rounded-xl border-2 border-dashed border-line px-5 py-6 text-muted">
+            <p className="mt-4 rounded-2xl border-2 border-dashed border-line px-5 py-6 text-muted">
               None yet. Add an {type} category when the default ones do not fit.
             </p>
           )}

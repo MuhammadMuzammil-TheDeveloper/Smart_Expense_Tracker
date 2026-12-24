@@ -2,10 +2,10 @@ import { CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react';
 import { useEffect } from 'react';
 
 const tones = {
-  success: { Icon: CircleCheck, accent: 'border-safe', visibleMs: 4000 },
+  success: { Icon: CircleCheck, accent: 'bg-safe', visibleMs: 4000 },
   // Budget alerts stay longer, because they are worth reading.
-  warning: { Icon: TriangleAlert, accent: 'border-warn', visibleMs: 9000 },
-  exceeded: { Icon: CircleAlert, accent: 'border-over', visibleMs: 9000 },
+  warning: { Icon: TriangleAlert, accent: 'bg-warn', visibleMs: 9000 },
+  exceeded: { Icon: CircleAlert, accent: 'bg-over', visibleMs: 9000 },
 };
 
 // Confirms a finished action, then goes away by itself.
@@ -27,10 +27,17 @@ const Toast = ({ message, onDismiss }) => {
     >
       {text && (
         <p
-          className={`flex max-w-md items-center gap-3 rounded-lg border-l-8 bg-ink px-5 py-3.5 font-bold text-page shadow-xl ${accent}`}
+          key={text}
+          className="toast relative flex max-w-md items-center gap-3 overflow-hidden rounded-xl bg-ink px-5 pt-3.5 pb-4.5 font-bold text-page shadow-xl"
         >
           <Icon aria-hidden="true" className="size-5 shrink-0" />
           {text}
+          {/* Runs out when the message is about to go. */}
+          <span
+            aria-hidden="true"
+            className={`toast-time absolute inset-x-0 bottom-0 h-1.5 ${accent}`}
+            style={{ animationDuration: `${visibleMs}ms` }}
+          />
         </p>
       )}
     </div>

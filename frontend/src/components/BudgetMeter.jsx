@@ -54,7 +54,7 @@ const BudgetMeter = ({ label, spent, limit, announce = false }) => {
       >
         <div className="h-full overflow-hidden rounded-lg bg-line/60">
           <div
-            className={`h-full rounded-r-sm motion-safe:transition-[width,background-color] motion-safe:duration-500 ${color}`}
+            className={`grow-x h-full rounded-r-sm motion-safe:transition-[width,background-color] motion-safe:duration-700 motion-safe:ease-settle ${color}`}
             style={{ width: toWidth(spent / limit) }}
           />
         </div>
@@ -74,7 +74,7 @@ const BudgetMeter = ({ label, spent, limit, announce = false }) => {
         ))}
       </div>
       <p role={announce ? 'status' : undefined} className="mt-1 flex items-center gap-2 font-bold">
-        <Icon aria-hidden="true" className="size-5 shrink-0" />
+        <Icon key={color} aria-hidden="true" className="pop size-5 shrink-0" />
         {text}
       </p>
     </div>

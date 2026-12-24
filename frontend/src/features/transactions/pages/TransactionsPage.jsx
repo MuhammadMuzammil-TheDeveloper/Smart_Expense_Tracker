@@ -1,6 +1,7 @@
-import { Plus } from 'lucide-react';
+import { Plus, ReceiptText, SearchX } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import EmptyState from '../../../components/EmptyState.jsx';
 import Message from '../../../components/Message.jsx';
 import Pagination from '../../../components/Pagination.jsx';
 import Toast from '../../../components/Toast.jsx';
@@ -12,10 +13,28 @@ import TransactionList, { TransactionListSkeleton } from '../components/Transact
 import TransactionSummary from '../components/TransactionSummary.jsx';
 import { useTransactions } from '../hooks/useTransactions.js';
 
+const FILTERS = [
+  'type',
+  'categoryId',
+  'paymentMethod',
+  'from',
+  'to',
+  'minAmount',
+  'maxAmount',
+  'search',
+];
+const KNOWN_PARAMETERS = [...FILTERS, 'sort', 'page'];
+
+// Links can carry extra parameters, such as "fbclid". The API would refuse them.
+const toQuery = (searchParams) =>
+  new URLSearchParams(
+    [...searchParams].filter(([name]) => KNOWN_PARAMETERS.includes(name))
+  ).toString();
+
 const TransactionsPage = () => {
   // The filters are part of the address, so they survive a refresh and the back button.
   const [filters, setFilters] = useSearchParams();
-  const { data, error, isLoading, reload } = useTransactions(filters.toString());
+  const { data, error, isLoading, reload } = useTransactions(toQuery(filters));
   const { categories } = useCategories();
   const [toast, setToast] = useState('');
   // null, { action: 'add' }, or { action: 'edit' | 'delete', transaction }
@@ -55,16 +74,16 @@ const TransactionsPage = () => {
   };
   const goToPage = (nextPage) => {
     changeFilters({ page: String(nextPage) });
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const sort = filters.get('sort');
-  const hasFilters = [...filters.keys()].some((name) => name !== 'page' && name !== 'sort');
+  const hasFilters = FILTERS.some((name) => filters.get(name));
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-5">
-        <h1 className="text-4xl font-extrabold tracking-tight">Transactions</h1>
+        <h1 className="page-title">Transactions</h1>
         <button type="button" onClick={() => setDialog({ action: 'add' })} className="button-primary">
           <Plus aria-hidden="true" className="size-5" />
           Add transaction
@@ -87,7 +106,7 @@ const TransactionsPage = () => {
       {!data && !error && <TransactionListSkeleton />}
 
       {data && !error && (
-        <div aria-busy={isLoading} className={isLoading ? 'opacity-60' : ''}>
+        <div aria-busy={isLoading} className={`transition-opacity ${isLoading ? 'opacity-60' : ''}`}>
           <div className="mt-6 flex min-h-8 flex-wrap items-center gap-x-5 gap-y-1">
             <p role="status" className="text-muted">
               {total === 1 ? '1 transaction' : `${total} transactions`}
@@ -104,11 +123,17 @@ const TransactionsPage = () => {
           </div>
 
           {total === 0 ? (
-            <p className="mt-4 rounded-xl border-2 border-dashed border-line px-5 py-8 text-muted">
-              {hasFilters
-                ? 'No transaction matches these filters.'
-                : 'Nothing recorded yet. Add your first income or expense to see your balance.'}
-            </p>
+            <div className="mt-4">
+              {hasFilters ? (
+                <EmptyState Icon={SearchX} title="No transaction matches these filters">
+                  Try other words, a longer period or fewer filters.
+                </EmptyState>
+              ) : (
+                <EmptyState Icon={ReceiptText} title="Nothing recorded yet">
+                  Add your first income or expense to see your balance.
+                </EmptyState>
+              )}
+            </div>
           ) : (
             <TransactionList
               transactions={data.transactions}

@@ -2,6 +2,21 @@ import Joi from 'joi';
 import { parseCalendarDate } from '../utils/calendarDate.js';
 import { MAX_AMOUNT } from '../utils/money.js';
 
+// Characters that take up space in the database but not on the screen. The two joiners
+// (U+200C, U+200D) are missing on purpose: Urdu words and emoji need them.
+const INVISIBLE =
+  /[\u00ad\u061c\u115f\u1160\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\u2800\u3164\ufeff\uffa0]/g;
+const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u;
+
+// A name or title of one line that people can see. "Pet   food" becomes "Pet food".
+export const visibleTextField = (emptyMessage) =>
+  Joi.string()
+    .replace(INVISIBLE, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .pattern(VISIBLE)
+    .messages({ 'string.empty': emptyMessage, 'string.pattern.base': emptyMessage });
+
 // For routes such as /categories/:id
 export const idParamSchema = Joi.object({
   id: Joi.string().hex().length(24).required().label('Id').messages({

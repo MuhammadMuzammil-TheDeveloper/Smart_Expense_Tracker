@@ -79,6 +79,25 @@ export const getUserFromToken = async (token) => {
 
 export const logout = (userId) => userRepository.invalidateTokens(userId);
 
+export const updateProfile = async (userId, changes) =>
+  toPublicUser(await userRepository.updateProfile(userId, changes));
+
+// Ends every session, and returns a new one for the device that made the change.
+export const changePassword = async ({ id, email }, { currentPassword, newPassword }) => {
+  const { passwordHash, tokenVersion } = await userRepository.findByEmailWithPassword(email);
+  if (!(await bcrypt.compare(currentPassword, passwordHash))) {
+    // Not 401, because the session itself is still valid.
+    const message = 'This is not your current password';
+    throw new ApiError(400, message, [{ field: 'currentPassword', message }]);
+  }
+
+  const newHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+  const user = await userRepository.changePassword(id, tokenVersion, newHash);
+  // The password was changed or the user logged out elsewhere in the meantime.
+  if (!user) throw new ApiError(401, 'Your session has expired. Please log in again.');
+  return createSession(user);
+};
+
 export const requestPasswordReset = async ({ email }) => {
   const token = createResetToken();
   const user = await userRepository.saveResetToken(email, {
@@ -107,4 +126,5 @@ export const resetPassword = async ({ token, password }) => {
   if (!user) {
     throw new ApiError(400, 'This reset link is invalid or has expired. Request a new one.');
   }
+  return toPublicUser(user);
 };

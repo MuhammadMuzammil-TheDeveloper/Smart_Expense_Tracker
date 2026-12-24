@@ -8,7 +8,11 @@ import { addSavings } from '../services/goalService.js';
 const AddSavingsDialog = ({ goal, onClose, onSaved }) => {
   const form = useApiForm(async (values) => {
     const { status } = await addSavings(goal.id, values);
-    onSaved(status === 'reached' ? `You reached your goal: ${goal.title}` : 'Savings added');
+    if (status === 'reached') {
+      onSaved(`You reached your goal: ${goal.title}`, { hasReachedGoal: true });
+    } else {
+      onSaved('Savings added');
+    }
   });
 
   return (

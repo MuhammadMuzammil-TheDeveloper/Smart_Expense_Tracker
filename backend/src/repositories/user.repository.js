@@ -26,6 +26,21 @@ export const resetPassword = (resetTokenHash, passwordHash) =>
     { returnDocument: 'after' }
   );
 
+export const updateProfile = (id, changes) =>
+  User.findByIdAndUpdate(id, { $set: changes }, { returnDocument: 'after', runValidators: true });
+
+// Works only while tokenVersion is unchanged. An unused reset link stops working as well.
+export const changePassword = (id, tokenVersion, passwordHash) =>
+  User.findOneAndUpdate(
+    { _id: id, tokenVersion },
+    {
+      $set: { passwordHash },
+      $unset: { resetTokenHash: 1, resetTokenExpiresAt: 1 },
+      $inc: { tokenVersion: 1 },
+    },
+    { returnDocument: 'after' }
+  );
+
 export const invalidateTokens = (id) => User.updateOne({ _id: id }, { $inc: { tokenVersion: 1 } });
 
 export const updateRole = (email, role) =>

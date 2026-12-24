@@ -1,11 +1,13 @@
-import { Copy, Plus } from 'lucide-react';
+import { Copy, Gauge, Plus } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import EmptyState from '../../../components/EmptyState.jsx';
 import Message from '../../../components/Message.jsx';
 import MonthPicker from '../../../components/MonthPicker.jsx';
+import Skeleton from '../../../components/Skeleton.jsx';
+import SummaryPanel from '../../../components/SummaryPanel.jsx';
 import Toast from '../../../components/Toast.jsx';
 import { addMonths, formatMonth, getCurrentMonth } from '../../../utils/dates.js';
-import { formatMoney } from '../../../utils/formatMoney.js';
 import BudgetCard from '../components/BudgetCard.jsx';
 import BudgetFormDialog from '../components/BudgetFormDialog.jsx';
 import DeleteBudgetDialog from '../components/DeleteBudgetDialog.jsx';
@@ -15,24 +17,16 @@ import { copyPreviousMonth } from '../services/budgetService.js';
 const VALID_MONTH = /^20\d{2}-(0[1-9]|1[0-2])$/;
 
 const BudgetSummary = ({ summary: { limitAmount, spent, remaining } }) => (
-  <dl className="brand-panel grid grid-cols-2 gap-x-6 gap-y-4 rounded-2xl p-5 sm:grid-cols-[1.4fr_1fr_1fr] sm:items-end sm:p-7">
-    <div className="col-span-2 sm:col-span-1">
-      <dt className="text-white/80">{remaining < 0 ? 'Over all budgets' : 'Left to spend'}</dt>
-      <dd className="mt-0.5 text-3xl font-extrabold tracking-tight wrap-anywhere sm:text-4xl">
-        {formatMoney(Math.abs(remaining))}
-      </dd>
-    </div>
-    <div>
-      <dt className="text-white/80">Budgeted</dt>
-      <dd className="mt-0.5 text-lg font-bold wrap-anywhere sm:text-xl">
-        {formatMoney(limitAmount)}
-      </dd>
-    </div>
-    <div>
-      <dt className="text-white/80">Spent</dt>
-      <dd className="mt-0.5 text-lg font-bold wrap-anywhere sm:text-xl">{formatMoney(spent)}</dd>
-    </div>
-  </dl>
+  <SummaryPanel
+    items={[
+      {
+        label: remaining < 0 ? 'Over all budgets' : 'Left to spend',
+        value: Math.abs(remaining),
+      },
+      { label: 'Budgeted', value: limitAmount },
+      { label: 'Spent', value: spent },
+    ]}
+  />
 );
 
 const BudgetsPage = () => {
@@ -74,7 +68,7 @@ const BudgetsPage = () => {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-5">
-        <h1 className="text-4xl font-extrabold tracking-tight">Budgets</h1>
+        <h1 className="page-title">Budgets</h1>
         <button
           type="button"
           disabled={!data}
@@ -102,30 +96,27 @@ const BudgetsPage = () => {
         </div>
       )}
       {!data && !error && (
-        <div role="status" className="mt-5">
-          <span className="sr-only">Loading budgets</span>
-          <div
-            aria-hidden="true"
-            className="h-32 rounded-2xl bg-line/50 motion-safe:animate-pulse"
-          />
+        <div className="mt-5">
+          <Skeleton label="Loading budgets" count={3} className="h-40" />
         </div>
       )}
 
       {data?.budgets.length === 0 && (
-        <div className="mt-5 rounded-2xl border-2 border-dashed border-line px-5 py-8 sm:px-8">
-          <p className="text-lg font-bold">No budgets for {formatMonth(month)}</p>
-          <p className="mt-1 max-w-prose text-muted">
-            Add a limit for a category such as Food. You get an alert at 80% and at 100% of it.
-          </p>
-          <button
-            type="button"
-            onClick={handleCopy}
-            disabled={isCopying}
-            className="button-secondary mt-5 h-auto min-h-12 py-2"
-          >
-            <Copy aria-hidden="true" className="size-5 shrink-0" />
-            Copy from {previousMonthName}
-          </button>
+        <div className="mt-5">
+          <EmptyState Icon={Gauge} title={`No budgets for ${formatMonth(month)}`}>
+            <p>
+              Add a limit for a category such as Food. You get an alert at 80% and at 100% of it.
+            </p>
+            <button
+              type="button"
+              onClick={handleCopy}
+              disabled={isCopying}
+              className="button-secondary mt-5 h-auto min-h-12 py-2 text-ink"
+            >
+              <Copy aria-hidden="true" className="size-5 shrink-0" />
+              Copy from {previousMonthName}
+            </button>
+          </EmptyState>
         </div>
       )}
 
@@ -135,10 +126,11 @@ const BudgetsPage = () => {
             <BudgetSummary summary={data.summary} />
           </div>
           <ul className="mt-5 grid gap-5 xl:grid-cols-2">
-            {data.budgets.map((budget) => (
+            {data.budgets.map((budget, index) => (
               <BudgetCard
                 key={budget.id}
                 budget={budget}
+                index={index + 1}
                 onEdit={() => setDialog({ action: 'edit', budget })}
                 onDelete={() => setDialog({ action: 'delete', budget })}
               />

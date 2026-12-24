@@ -2,7 +2,10 @@ import { Check, Plus } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router';
 import Message from '../components/Message.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 import Toast from '../components/Toast.jsx';
+import SpendingColumns from '../features/analytics/components/SpendingColumns.jsx';
+import { useAnalytics } from '../features/analytics/hooks/useAnalytics.js';
 import { useAuth } from '../features/auth/hooks/useAuth.js';
 import BudgetOverview from '../features/budgets/components/BudgetOverview.jsx';
 import { useBudgets } from '../features/budgets/hooks/useBudgets.js';
@@ -13,7 +16,15 @@ import TransactionFormDialog from '../features/transactions/components/Transacti
 import TransactionRow from '../features/transactions/components/TransactionRow.jsx';
 import TransactionSummary from '../features/transactions/components/TransactionSummary.jsx';
 import { useTransactions } from '../features/transactions/hooks/useTransactions.js';
-import { formatMonth, getCurrentMonth, getStartOfMonth, getToday } from '../utils/dates.js';
+import {
+  addMonths,
+  formatMonth,
+  getCurrentMonth,
+  getStartOfMonth,
+  getToday,
+} from '../utils/dates.js';
+
+const HISTORY_MONTHS = 6;
 
 const getGreeting = (hour) => {
   if (hour < 12) return 'Good morning';
@@ -55,7 +66,7 @@ const SetupSteps = ({ hasTransactions, hasOwnCategory }) => {
           <li key={title} className="flex gap-4">
             <span
               className={`grid size-8 shrink-0 place-items-center rounded-full font-bold ${
-                isDone ? 'bg-primary text-on-primary' : 'border-2 border-line'
+                isDone ? 'pop bg-primary text-on-primary' : 'border-2 border-line'
               }`}
             >
               {isDone ? <Check aria-label="Done" className="size-5" /> : index + 1}
@@ -72,21 +83,21 @@ const SetupSteps = ({ hasTransactions, hasOwnCategory }) => {
 };
 
 const RecentTransactions = ({ transactions }) => (
-  <section aria-labelledby="recent-heading" className="rounded-2xl bg-surface p-5 sm:p-7">
+  <section aria-labelledby="recent-heading" className="card">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 id="recent-heading" className="text-xl font-bold">
         Recent transactions
       </h2>
       {transactions.length > 0 && (
-        <Link to="/transactions" className="text-link">
+        <Link to="/transactions" viewTransition className="text-link">
           See all
         </Link>
       )}
     </div>
     {transactions.length > 0 ? (
       <ul className="mt-3 divide-y divide-line">
-        {transactions.map((transaction) => (
-          <TransactionRow key={transaction.id} transaction={transaction} showDate />
+        {transactions.map((transaction, index) => (
+          <TransactionRow key={transaction.id} transaction={transaction} index={index} showDate />
         ))}
       </ul>
     ) : (
@@ -97,11 +108,13 @@ const RecentTransactions = ({ transactions }) => (
 
 const OverviewPage = () => {
   const { user } = useAuth();
+  const currentMonth = getCurrentMonth();
   const { categories } = useCategories();
   const month = useTransactions(`from=${getStartOfMonth()}&to=${getToday()}&limit=1`);
   const recent = useTransactions('limit=5');
-  const budgets = useBudgets(getCurrentMonth());
+  const budgets = useBudgets(currentMonth);
   const goals = useGoals();
+  const history = useAnalytics(addMonths(currentMonth, 1 - HISTORY_MONTHS), currentMonth);
   const [isAdding, setIsAdding] = useState(false);
   const [toast, setToast] = useState('');
 
@@ -111,18 +124,21 @@ const OverviewPage = () => {
     recent.reload();
     budgets.reload();
     goals.reload();
+    history.reload();
   };
 
-  const error = month.error || recent.error || budgets.error || goals.error;
-  const isReady = month.data && recent.data && budgets.data && goals.data;
+  const error = month.error || recent.error || budgets.error || goals.error || history.error;
+  const isReady = month.data && recent.data && budgets.data && goals.data && history.data;
   const hasTransactions = recent.data?.pagination.total > 0;
+  // One month alone has nothing to be compared with.
+  const hasHistory = history.data?.months.slice(0, -1).some(({ expense }) => expense > 0);
   const hasOwnCategory = categories?.some((category) => !category.isDefault);
   const showSetup = isReady && categories && !(hasTransactions && hasOwnCategory);
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-5">
-        <h1 className="text-4xl font-extrabold tracking-tight wrap-anywhere">
+        <h1 className="page-title">
           {getGreeting(new Date().getHours())}, {user.name.split(/\s+/)[0]}
         </h1>
         <button type="button" onClick={() => setIsAdding(true)} className="button-primary">
@@ -140,42 +156,42 @@ const OverviewPage = () => {
         </div>
       )}
       {!isReady && !error && (
-        <div role="status" className="mt-8">
-          <span className="sr-only">Loading your overview</span>
-          <div
-            aria-hidden="true"
-            className="h-40 rounded-2xl bg-line/50 motion-safe:animate-pulse"
+        <div className="mt-8 grid gap-6">
+          <Skeleton label="Loading your overview" className="h-56" />
+          <Skeleton
+            label="Loading your records"
+            count={2}
+            className="h-72"
+            gridClassName="grid gap-6 xl:grid-cols-2"
           />
         </div>
       )}
 
       {isReady && !error && (
         <>
-          <section aria-labelledby="month-heading" className="mt-8">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-              <h2 id="month-heading" className="text-xl font-bold">
-                {formatMonth(getCurrentMonth())}
-              </h2>
-              <div className="flex gap-5">
-                <Link to="/reports" className="text-link">
-                  Download report
-                </Link>
-                <Link to="/analytics" className="text-link">
-                  See analytics
-                </Link>
-              </div>
-            </div>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-bold">{formatMonth(currentMonth)}</h2>
+            <Link to="/reports" viewTransition className="text-link">
+              Download report
+            </Link>
+          </div>
+          <div className={`mt-3 grid gap-6 ${hasHistory ? 'xl:grid-cols-[3fr_2fr]' : ''}`}>
             <TransactionSummary summary={month.data.summary} />
-          </section>
+            {hasHistory && (
+              <div className="enter grid" style={{ '--i': 1 }}>
+                <SpendingColumns months={history.data.months} />
+              </div>
+            )}
+          </div>
           <div className="mt-6 grid items-start gap-6 xl:grid-cols-2">
-            <div className="grid gap-6">
+            <div className="enter grid gap-6" style={{ '--i': 2 }}>
               {showSetup && (
                 <SetupSteps hasTransactions={hasTransactions} hasOwnCategory={hasOwnCategory} />
               )}
-              <RecentTransactions transactions={recent.data.transactions} />
-            </div>
-            <div className="grid gap-6">
               <BudgetOverview budgets={budgets.data.budgets} />
+            </div>
+            <div className="enter grid gap-6" style={{ '--i': 3 }}>
+              <RecentTransactions transactions={recent.data.transactions} />
               <GoalOverview goals={goals.data.goals} />
             </div>
           </div>

@@ -51,7 +51,10 @@ const CategoryShareChart = ({ categories, total }) => {
                 endAngle={-270}
                 stroke="var(--color-surface)"
                 strokeWidth={slices.length > 1 ? 2 : 0}
-                isAnimationActive={false}
+                // Hidden from screen readers, so the keyboard must not stop here either.
+                rootTabIndex={-1}
+                isAnimationActive="auto"
+                animationDuration={700}
               />
             </PieChart>
           </ResponsiveContainer>

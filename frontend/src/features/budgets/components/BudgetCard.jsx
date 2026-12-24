@@ -1,19 +1,17 @@
 import { Pencil, Trash2 } from 'lucide-react';
 import BudgetMeter from '../../../components/BudgetMeter.jsx';
 import { formatMoney } from '../../../utils/formatMoney.js';
-import CategoryIcon from '../../categories/components/CategoryIcon.jsx';
+import CategoryTile from '../../categories/components/CategoryTile.jsx';
 
 // Edit and delete buttons appear only when both handlers are passed.
-const BudgetCard = ({ budget, onEdit, onDelete }) => {
+const BudgetCard = ({ budget, index, onEdit, onDelete }) => {
   const { category, spent, limitAmount } = budget;
   const name = category?.name ?? 'Deleted category';
 
   return (
-    <li className="rounded-2xl bg-surface p-5 sm:p-6">
+    <li className="card enter" style={{ '--i': index }}>
       <div className="mb-5 flex items-center gap-3.5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-tint">
-          <CategoryIcon name={category?.icon} className="size-5.5" />
-        </span>
+        <CategoryTile icon={category?.icon} />
         <div className="min-w-0 flex-1">
           <h3 className="font-bold wrap-anywhere">{name}</h3>
           <p className="wrap-anywhere text-muted">

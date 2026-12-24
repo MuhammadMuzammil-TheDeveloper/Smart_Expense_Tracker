@@ -2,7 +2,9 @@
 const Message = ({ tone = 'info', children }) => (
   <p
     role={tone === 'error' ? 'alert' : 'status'}
-    className={`border-l-4 bg-surface px-4 py-3 ${tone === 'error' ? 'border-over' : 'border-safe'}`}
+    className={`rounded-lg border-l-6 bg-surface px-4 py-3 shadow-card ${
+      tone === 'error' ? 'shake border-over' : 'enter border-safe'
+    }`}
   >
     {children}
   </p>

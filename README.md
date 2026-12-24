@@ -171,6 +171,8 @@ Postman ignores CORS, so test CORS with the frontend: the home page footer shoul
 | `POST /api/auth/register` | `name`, `email`, `password` | `201`, `{ user, token }`. The role is always `USER`. |
 | `POST /api/auth/login` | `email`, `password` | `200`, `{ user, token }` |
 | `GET /api/auth/me` | none, needs token | `200`, `{ user }` |
+| `PATCH /api/auth/me` | `name`, needs token | `200`, `{ user }` |
+| `POST /api/auth/change-password` | `currentPassword`, `newPassword`, needs token | `200`, `{ user, token }`. Ends all other logins. |
 | `POST /api/auth/logout` | none, needs token | `200`. Ends all logins of this account. |
 | `POST /api/auth/forgot-password` | `email` | `200`, the same answer whether or not the account exists |
 | `POST /api/auth/reset-password` | `token`, `password` | `200`. The link works once, for 15 minutes. |

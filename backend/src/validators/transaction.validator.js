@@ -3,12 +3,13 @@ import { CATEGORY_TYPES } from '../models/category.model.js';
 import { PAYMENT_METHODS } from '../models/transaction.model.js';
 import { amountField, calendarDateField, categoryIdField } from './common.validator.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+// The first place on Earth to reach a new day is 14 hours ahead of UTC.
+const MAX_AHEAD_MS = 14 * 60 * 60 * 1000;
 
 const transactionDate = calendarDateField
   .custom((value, helpers) => {
-    // One day of tolerance: users east of UTC reach their next day before the server does.
-    if (value.getTime() > Date.now() + DAY_MS) return helpers.error('date.future');
+    // Users east of UTC reach their next day before the server does.
+    if (value.getTime() > Date.now() + MAX_AHEAD_MS) return helpers.error('date.future');
     if (value.getUTCFullYear() < 2000) return helpers.error('date.past');
     return value;
   })

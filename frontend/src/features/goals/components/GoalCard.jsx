@@ -2,8 +2,8 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { formatFullDate } from '../../../utils/dates.js';
 import GoalProgress from './GoalProgress.jsx';
 
-const GoalCard = ({ goal, onAddSavings, onEdit, onDelete }) => (
-  <li className="flex flex-col rounded-2xl bg-surface p-5 sm:p-6">
+const GoalCard = ({ goal, index, onAddSavings, onEdit, onDelete }) => (
+  <li className="card enter flex flex-col" style={{ '--i': index }}>
     <div className="mb-5 flex items-start gap-3">
       <div className="min-w-0 flex-1">
         <h2 className="text-xl font-bold wrap-anywhere">{goal.title}</h2>

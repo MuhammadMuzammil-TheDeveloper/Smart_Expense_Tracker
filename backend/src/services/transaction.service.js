@@ -33,6 +33,17 @@ const getUsableCategory = async (categoryId, userId) => {
   return category;
 };
 
+// Call after saving: runs "undo" when the category was deleted at the same moment.
+// category.service.js has the other half of this check.
+const undoIfCategoryIsGone = async (categoryId, userId, undo) => {
+  try {
+    await getUsableCategory(categoryId, userId);
+  } catch (error) {
+    await undo();
+    throw error;
+  }
+};
+
 // The search text matches the note or the name of the category.
 const withSearchCategories = async (userId, { search, ...filter }) => {
   if (!search) return filter;
@@ -89,9 +100,13 @@ const saveAndCheckBudget = async (userId, target, save) => {
 export const createTransaction = async (userId, values) => {
   const { type } = await getUsableCategory(values.categoryId, userId);
 
-  return saveAndCheckBudget(userId, values, () =>
-    transactionRepository.createTransaction({ ...values, userId, type })
-  );
+  return saveAndCheckBudget(userId, values, async () => {
+    const transaction = await transactionRepository.createTransaction({ ...values, userId, type });
+    await undoIfCategoryIsGone(values.categoryId, userId, () =>
+      transactionRepository.deleteOwned(transaction.id, userId)
+    );
+    return transaction;
+  });
 };
 
 export const updateTransaction = async (id, userId, values) => {
@@ -109,9 +124,17 @@ export const updateTransaction = async (id, userId, values) => {
     categoryId: values.categoryId ?? current.categoryId?.id,
     date: values.date ?? current.date,
   };
-  return saveAndCheckBudget(userId, target, () =>
-    transactionRepository.updateOwned(id, userId, changes)
-  );
+  return saveAndCheckBudget(userId, target, async () => {
+    const transaction = await transactionRepository.updateOwned(id, userId, changes);
+    if (transaction && values.categoryId) {
+      await undoIfCategoryIsGone(values.categoryId, userId, () => {
+        const { type, amount, date, note, paymentMethod, categoryId } = current;
+        const previous = { type, amount, date, note, paymentMethod, categoryId: categoryId?.id };
+        return transactionRepository.updateOwned(id, userId, previous);
+      });
+    }
+    return transaction;
+  });
 };
 
 export const deleteTransaction = async (id, userId) => {

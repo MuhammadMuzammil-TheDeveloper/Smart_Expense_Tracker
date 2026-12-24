@@ -1,6 +1,7 @@
 import { Plus, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { formatMoney } from '../utils/formatMoney.js';
+import AnimatedNumber from './AnimatedNumber.jsx';
 import BudgetMeter from './BudgetMeter.jsx';
 
 // Example amounts for the home page. Nothing here is stored or sent to the API.
@@ -28,7 +29,7 @@ const BudgetDemo = () => {
   return (
     <section
       aria-labelledby="demo-heading"
-      className="rounded-3xl bg-surface p-5 shadow-[0_24px_60px_-24px_rgb(6_40_38/0.35)] sm:p-8"
+      className="rounded-3xl bg-surface p-5 shadow-[0_30px_70px_-28px_rgb(6_40_38/0.45)] sm:p-8"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
@@ -36,7 +37,7 @@ const BudgetDemo = () => {
             Spent this month
           </h2>
           <p className="mt-1 text-4xl font-extrabold tracking-tight sm:text-5xl">
-            {formatMoney(spent)}
+            <AnimatedNumber value={spent} />
           </p>
           <p className="mt-1 text-muted">of a {formatMoney(MONTHLY_LIMIT)} budget</p>
         </div>
@@ -61,7 +62,7 @@ const BudgetDemo = () => {
             <dd className="text-right">{formatMoney(amount)}</dd>
             <dd aria-hidden="true" className="col-start-2 row-start-1">
               <div
-                className="h-3 rounded-r-sm bg-primary motion-safe:transition-[width] motion-safe:duration-500"
+                className="grow-x h-3 rounded-r-sm bg-primary motion-safe:transition-[width] motion-safe:duration-500"
                 style={{ width: `${(amount / largest) * 100}%` }}
               />
             </dd>
@@ -77,7 +78,7 @@ const BudgetDemo = () => {
               <button
                 type="button"
                 onClick={() => addExpense(expense)}
-                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-tint px-4 hover:bg-line active:scale-97"
+                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-tint px-4 transition duration-200 ease-settle hover:-translate-y-0.5 hover:bg-line active:translate-y-0 active:scale-95"
               >
                 <Plus aria-hidden="true" className="size-4" />
                 {expense.name}

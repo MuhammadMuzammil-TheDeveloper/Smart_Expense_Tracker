@@ -6,7 +6,7 @@ const BarList = ({ title, note, emptyText, items }) => {
   const largest = Math.max(...items.map(({ count }) => count), 1);
 
   return (
-    <section aria-labelledby={titleId} className="min-w-0 rounded-2xl bg-surface p-5 sm:p-7">
+    <section aria-labelledby={titleId} className="card">
       <h2 id={titleId} className="text-xl font-bold">
         {title}
       </h2>
@@ -15,7 +15,7 @@ const BarList = ({ title, note, emptyText, items }) => {
         <p className="mt-5">{emptyText}</p>
       ) : (
         <ul className="mt-5 grid gap-4">
-          {items.map(({ id, label, count }) => (
+          {items.map(({ id, label, count }, index) => (
             <li key={id}>
               <div className="flex justify-between gap-4">
                 <span className="min-w-0 wrap-anywhere">{label}</span>
@@ -23,8 +23,8 @@ const BarList = ({ title, note, emptyText, items }) => {
               </div>
               <div
                 aria-hidden="true"
-                className="mt-1.5 h-3 rounded-r-sm bg-slice-1"
-                style={{ width: `${(count / largest) * 100}%` }}
+                className="grow-x mt-1.5 h-3 rounded-r-sm bg-slice-1"
+                style={{ width: `${(count / largest) * 100}%`, '--i': index }}
               />
             </li>
           ))}

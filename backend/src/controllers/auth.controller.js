@@ -1,3 +1,4 @@
+import { accountLimiter } from '../middlewares/rateLimiter.middleware.js';
 import * as authService from '../services/auth.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
@@ -20,6 +21,16 @@ export const getCurrentUser = (req, res) => {
   sendSuccess(res, { message: 'Current user', data: { user: req.user } });
 };
 
+export const updateProfile = async (req, res) => {
+  const user = await authService.updateProfile(req.user.id, req.body);
+  sendSuccess(res, { message: 'Profile saved', data: { user } });
+};
+
+export const changePassword = async (req, res) => {
+  const data = await authService.changePassword(req.user, req.body);
+  sendSuccess(res, { message: 'Password changed', data });
+};
+
 export const forgotPassword = async (req, res) => {
   await authService.requestPasswordReset(req.body);
   sendSuccess(res, {
@@ -28,6 +39,8 @@ export const forgotPassword = async (req, res) => {
 };
 
 export const resetPassword = async (req, res) => {
-  await authService.resetPassword(req.body);
+  const { email } = await authService.resetPassword(req.body);
+  // Wrong guesses of a stranger must not keep the owner out after a reset.
+  accountLimiter.resetKey(email);
   sendSuccess(res, { message: 'Password changed. Please log in with your new password.' });
 };

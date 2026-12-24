@@ -13,7 +13,9 @@ const MonthPicker = ({ month, max, onChange }) => (
       <ChevronLeft aria-hidden="true" className="size-6" />
     </button>
     <h2 aria-live="polite" className="min-w-44 text-center text-xl font-bold">
-      {formatMonth(month)}
+      <span key={month} className="fade inline-block">
+        {formatMonth(month)}
+      </span>
     </h2>
     <button
       type="button"

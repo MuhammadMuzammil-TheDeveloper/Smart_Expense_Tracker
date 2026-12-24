@@ -205,3 +205,22 @@ test('counts users and records, without amounts or names of custom categories', 
   expect(data.topCategories).toMatchObject([{ name: 'Food', transactionCount: 2 }]);
   expect(JSON.stringify(data)).not.toMatch(/98765|Secret/);
 });
+
+test('two admins who remove each other at the same moment do not leave the app without one', async () => {
+  const { User } = mongoose.models;
+  for (const change of [{ role: 'USER' }, { isBlocked: true }]) {
+    for (let round = 0; round < 5; round += 1) {
+      await User.updateMany({}, { role: 'USER', isBlocked: false });
+      const [a, b] = [await createUser(), await createUser()];
+      await User.updateMany({ _id: { $in: [a.id, b.id] } }, { role: 'ADMIN' });
+
+      await Promise.all([
+        a.patch(`/admin/users/${b.id}`, change),
+        b.patch(`/admin/users/${a.id}`, change),
+      ]);
+      expect(
+        await User.countDocuments({ role: 'ADMIN', isBlocked: false })
+      ).toBeGreaterThanOrEqual(1);
+    }
+  }
+});

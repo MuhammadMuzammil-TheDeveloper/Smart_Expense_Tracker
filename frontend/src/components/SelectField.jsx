@@ -15,7 +15,7 @@ const SelectField = ({ label, options, error, ...selectProps }) => {
           id={id}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-note` : undefined}
-          className={`h-12 w-full cursor-pointer appearance-none rounded-md border-2 bg-surface pr-10 pl-3 ${
+          className={`h-12 w-full cursor-pointer appearance-none rounded-lg border-2 bg-surface transition-colors pr-10 pl-3 ${
             error ? 'border-over' : 'border-line hover:border-muted'
           }`}
           {...selectProps}

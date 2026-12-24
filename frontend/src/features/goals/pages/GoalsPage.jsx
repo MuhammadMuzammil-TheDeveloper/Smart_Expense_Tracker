@@ -1,8 +1,11 @@
-import { Plus } from 'lucide-react';
+import { Plus, Target } from 'lucide-react';
 import { useCallback, useState } from 'react';
+import Confetti from '../../../components/Confetti.jsx';
+import EmptyState from '../../../components/EmptyState.jsx';
 import Message from '../../../components/Message.jsx';
+import Skeleton from '../../../components/Skeleton.jsx';
+import SummaryPanel from '../../../components/SummaryPanel.jsx';
 import Toast from '../../../components/Toast.jsx';
-import { formatMoney } from '../../../utils/formatMoney.js';
 import AddSavingsDialog from '../components/AddSavingsDialog.jsx';
 import DeleteGoalDialog from '../components/DeleteGoalDialog.jsx';
 import GoalCard from '../components/GoalCard.jsx';
@@ -10,38 +13,27 @@ import GoalFormDialog from '../components/GoalFormDialog.jsx';
 import { useGoals } from '../hooks/useGoals.js';
 
 const GoalSummary = ({ summary: { monthlySaving, savedAmount, remaining } }) => (
-  <dl className="brand-panel grid grid-cols-2 gap-x-6 gap-y-4 rounded-2xl p-5 sm:grid-cols-[1.4fr_1fr_1fr] sm:items-end sm:p-7">
-    <div className="col-span-2 sm:col-span-1">
-      <dt className="text-white/80">To save each month</dt>
-      <dd className="mt-0.5 text-3xl font-extrabold tracking-tight wrap-anywhere sm:text-4xl">
-        {formatMoney(monthlySaving)}
-      </dd>
-    </div>
-    <div>
-      <dt className="text-white/80">Saved</dt>
-      <dd className="mt-0.5 text-lg font-bold wrap-anywhere sm:text-xl">
-        {formatMoney(savedAmount)}
-      </dd>
-    </div>
-    <div>
-      <dt className="text-white/80">Left to save</dt>
-      <dd className="mt-0.5 text-lg font-bold wrap-anywhere sm:text-xl">
-        {formatMoney(remaining)}
-      </dd>
-    </div>
-  </dl>
+  <SummaryPanel
+    items={[
+      { label: 'To save each month', value: monthlySaving },
+      { label: 'Saved', value: savedAmount },
+      { label: 'Left to save', value: remaining },
+    ]}
+  />
 );
 
 const GoalsPage = () => {
   const { data, error, reload } = useGoals();
   const [toast, setToast] = useState('');
+  const [celebrations, setCelebrations] = useState(0);
   // null, { action: 'add' }, or { action: 'edit' | 'delete' | 'save', goal }
   const [dialog, setDialog] = useState(null);
 
   const dismissToast = useCallback(() => setToast(''), []);
   const closeDialog = () => setDialog(null);
-  const finishDialog = (message) => {
+  const finishDialog = (message, { hasReachedGoal = false } = {}) => {
     closeDialog();
+    if (hasReachedGoal) setCelebrations((count) => count + 1);
     setToast(message);
     reload();
   };
@@ -49,7 +41,7 @@ const GoalsPage = () => {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-5">
-        <h1 className="text-4xl font-extrabold tracking-tight">Savings goals</h1>
+        <h1 className="page-title">Savings goals</h1>
         <button type="button" onClick={() => setDialog({ action: 'add' })} className="button-primary">
           <Plus aria-hidden="true" className="size-5" />
           Add goal
@@ -65,22 +57,17 @@ const GoalsPage = () => {
         </div>
       )}
       {!data && !error && (
-        <div role="status" className="mt-8">
-          <span className="sr-only">Loading goals</span>
-          <div
-            aria-hidden="true"
-            className="h-32 rounded-2xl bg-line/50 motion-safe:animate-pulse"
-          />
+        <div className="mt-8">
+          <Skeleton label="Loading goals" count={3} className="h-40" />
         </div>
       )}
 
       {data?.goals.length === 0 && (
-        <div className="mt-8 rounded-2xl border-2 border-dashed border-line px-5 py-8 sm:px-8">
-          <p className="text-lg font-bold">No savings goals yet</p>
-          <p className="mt-1 max-w-prose text-muted">
+        <div className="mt-8">
+          <EmptyState Icon={Target} title="No savings goals yet">
             Set an amount and a date, such as Rs 120,000 for a laptop by next June. You see how much
             to save each month.
-          </p>
+          </EmptyState>
         </div>
       )}
 
@@ -90,10 +77,11 @@ const GoalsPage = () => {
             <GoalSummary summary={data.summary} />
           </div>
           <ul className="mt-5 grid gap-5 xl:grid-cols-2">
-            {data.goals.map((goal) => (
+            {data.goals.map((goal, index) => (
               <GoalCard
                 key={goal.id}
                 goal={goal}
+                index={index + 1}
                 onAddSavings={() => setDialog({ action: 'save', goal })}
                 onEdit={() => setDialog({ action: 'edit', goal })}
                 onDelete={() => setDialog({ action: 'delete', goal })}
@@ -103,6 +91,7 @@ const GoalsPage = () => {
         </>
       )}
 
+      {celebrations > 0 && <Confetti key={celebrations} />}
       <Toast message={toast} onDismiss={dismissToast} />
 
       {(dialog?.action === 'add' || dialog?.action === 'edit') && (

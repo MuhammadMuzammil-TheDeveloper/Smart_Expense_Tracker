@@ -9,12 +9,12 @@ const BudgetOverview = ({ title = 'Budgets', budgets }) => {
   const alertCount = budgets.filter(({ status }) => status !== 'ok').length;
 
   return (
-    <section aria-labelledby="budgets-heading" className="rounded-2xl bg-surface p-5 sm:p-7">
+    <section aria-labelledby="budgets-heading" className="card">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="budgets-heading" className="text-xl font-bold">
           {title}
         </h2>
-        <Link to="/budgets" className="text-link">
+        <Link to="/budgets" viewTransition className="text-link">
           {budgets.length > 0 ? 'See all' : 'Add a budget'}
         </Link>
       </div>
@@ -34,12 +34,12 @@ const BudgetOverview = ({ title = 'Budgets', budgets }) => {
             {budgets.slice(0, SHOWN).map(({ id, category, spent, limitAmount }) => (
               <li key={id}>
                 <div className="mb-3 flex flex-wrap justify-between gap-x-4">
-                  <h3 className="font-bold wrap-anywhere">{category?.name}</h3>
+                  <h3 className="font-bold wrap-anywhere">{category?.name ?? 'Deleted category'}</h3>
                   <p className="text-muted">
                     {formatMoney(spent)} of {formatMoney(limitAmount)}
                   </p>
                 </div>
-                <BudgetMeter label={`${category?.name} budget`} spent={spent} limit={limitAmount} />
+                <BudgetMeter label={`${category?.name ?? 'Deleted category'} budget`} spent={spent} limit={limitAmount} />
               </li>
             ))}
           </ul>

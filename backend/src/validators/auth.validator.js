@@ -1,4 +1,5 @@
 import Joi from 'joi';
+import { visibleTextField } from './common.validator.js';
 
 const email = Joi.string().trim().lowercase().email().max(254).required().label('Email');
 
@@ -16,12 +17,14 @@ const newPassword = Joi.string()
     'string.max': 'Password is too long',
   });
 
+const name = visibleTextField('Enter your name').min(2).max(60).required().label('Name').messages({
+  'string.min': 'Name must be at least 2 characters',
+  'string.max': 'Name must be 60 characters or fewer',
+});
+
 // Fields that are not listed here (such as "role") are rejected.
 export const registerSchema = Joi.object({
-  name: Joi.string().trim().min(2).max(60).required().label('Name').messages({
-    'string.min': 'Name must be at least 2 characters',
-    'string.max': 'Name must be 60 characters or fewer',
-  }),
+  name,
   email,
   password: newPassword,
 });
@@ -29,6 +32,15 @@ export const registerSchema = Joi.object({
 export const loginSchema = Joi.object({
   email,
   password: Joi.string().required().label('Password'),
+});
+
+export const updateProfileSchema = Joi.object({ name });
+
+export const changePasswordSchema = Joi.object({
+  currentPassword: Joi.string().required().label('Current password'),
+  newPassword: newPassword
+    .invalid(Joi.ref('currentPassword'))
+    .messages({ 'any.invalid': 'Choose a password that differs from the current one' }),
 });
 
 export const forgotPasswordSchema = Joi.object({ email });

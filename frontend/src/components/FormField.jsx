@@ -19,7 +19,7 @@ const FormField = ({ label, type = 'text', hint, error, ...inputProps }) => {
           type={isPassword && isVisible ? 'text' : type}
           aria-invalid={Boolean(error)}
           aria-describedby={note ? `${id}-note` : undefined}
-          className={`h-12 w-full rounded-md border-2 bg-surface px-3 ${isPassword ? 'pr-12' : ''} ${
+          className={`h-12 w-full rounded-lg border-2 bg-surface transition-colors px-3 ${isPassword ? 'pr-12' : ''} ${
             error ? 'border-over' : 'border-line hover:border-muted'
           }`}
           required

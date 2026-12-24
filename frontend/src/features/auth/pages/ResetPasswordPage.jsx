@@ -21,7 +21,7 @@ const ResetPasswordPage = () => {
   if (!token) {
     return (
       <section>
-        <h1 className="text-4xl font-extrabold tracking-tight">This reset link is incomplete</h1>
+        <h1 className="page-title">This reset link is incomplete</h1>
         <p className="mt-4 text-muted">Open the full link you received, or request a new one.</p>
         <Link to="/forgot-password" className="button-primary mt-8">
           Request a new link

@@ -4,6 +4,7 @@ import FormField from '../../../components/FormField.jsx';
 import Message from '../../../components/Message.jsx';
 import MonthPicker from '../../../components/MonthPicker.jsx';
 import SegmentedControl from '../../../components/SegmentedControl.jsx';
+import Skeleton from '../../../components/Skeleton.jsx';
 import Toast from '../../../components/Toast.jsx';
 import {
   formatFullDate,
@@ -65,7 +66,7 @@ const ReportsPage = () => {
 
   return (
     <>
-      <h1 className="text-4xl font-extrabold tracking-tight">Reports</h1>
+      <h1 className="page-title">Reports</h1>
       <p className="mt-2 text-muted">Download your records as a PDF or CSV file.</p>
 
       <div className="mt-8 flex flex-wrap items-end gap-x-8 gap-y-5">
@@ -112,20 +113,14 @@ const ReportsPage = () => {
           </div>
         )}
         {!report && !error && isLoading && (
-          <div role="status">
-            <span className="sr-only">Loading report</span>
-            <div
-              aria-hidden="true"
-              className="h-64 rounded-2xl bg-line/50 motion-safe:animate-pulse"
-            />
-          </div>
+          <Skeleton label="Loading report" className="h-64" />
         )}
         {!report && !error && !isLoading && (
           <Message>Choose a start date and an end date.</Message>
         )}
 
         {report && !error && (
-          <div aria-busy={isLoading} className={`grid gap-6 ${isLoading ? 'opacity-60' : ''}`}>
+          <div aria-busy={isLoading} className={`grid gap-6 transition-opacity ${isLoading ? 'opacity-60' : ''}`}>
             <TransactionSummary summary={report.summary} />
             <div>
               <p className="font-bold">

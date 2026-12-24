@@ -12,7 +12,7 @@ const CategoryPicker = ({ categories, defaultValue, error }) => {
         {categories.map(({ id, name, icon }) => (
           <label
             key={id}
-            className="relative flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-2 border-line bg-surface px-3.5 py-1 hover:border-muted has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-focus-visible:outline-3 has-focus-visible:outline-ink"
+            className="relative flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-2 border-line bg-surface px-3.5 py-1 transition duration-200 ease-settle hover:border-muted has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary motion-safe:active:scale-95 has-focus-visible:outline-3 has-focus-visible:outline-ink"
           >
             <input
               type="radio"

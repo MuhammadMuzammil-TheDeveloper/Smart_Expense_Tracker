@@ -10,14 +10,14 @@ const rules = [
 ];
 
 // A password input whose rules are ticked off while typing.
-const NewPasswordField = ({ label, error }) => {
+const NewPasswordField = ({ label, name = 'password', error }) => {
   const [password, setPassword] = useState('');
 
   return (
     <div>
       <FormField
         label={label}
-        name="password"
+        name={name}
         type="password"
         autoComplete="new-password"
         error={error}

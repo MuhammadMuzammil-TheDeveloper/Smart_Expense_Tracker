@@ -2,8 +2,8 @@ import Message from '../../../components/Message.jsx';
 
 // The frame shared by all authentication pages: heading, message, fields, button and links.
 const AuthForm = ({ title, intro, notice, form, submitLabel, busyLabel, footer, children }) => (
-  <section className="w-full">
-    <h1 className="text-4xl font-extrabold tracking-tight">{title}</h1>
+  <section className="enter w-full">
+    <h1 className="page-title">{title}</h1>
     {intro && <p className="mt-3 text-muted">{intro}</p>}
 
     {notice && (

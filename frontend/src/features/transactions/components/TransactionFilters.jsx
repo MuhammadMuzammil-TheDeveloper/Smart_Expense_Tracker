@@ -67,7 +67,7 @@ const TransactionFilters = ({ filters, categories, onChange }) => {
             maxLength={100}
             placeholder="Search notes and categories"
             aria-label="Search notes and categories"
-            className="h-12 w-full rounded-lg bg-surface pr-3 pl-11 placeholder:text-muted"
+            className="h-12 w-full rounded-xl bg-surface pr-3 pl-11 shadow-card placeholder:text-muted"
           />
         </div>
         <button
@@ -90,8 +90,8 @@ const TransactionFilters = ({ filters, categories, onChange }) => {
 
       <div
         id={panelId}
-        className={`gap-4 rounded-xl border-2 border-line p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-4 ${
-          isOpen ? 'grid' : 'hidden'
+        className={`gap-4 rounded-2xl border-2 border-line p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-4 ${
+          isOpen ? 'enter grid' : 'hidden'
         }`}
       >
         <SelectField

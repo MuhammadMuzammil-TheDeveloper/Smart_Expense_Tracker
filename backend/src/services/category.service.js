@@ -76,8 +76,19 @@ export const updateCategory = async (id, userId, changes) => {
   return toPublicCategory(updated);
 };
 
+// Someone can start using a category while it is being deleted. So it is checked again afterwards,
+// and the category comes back if it is needed. Saving a transaction or budget checks as well
+// whether the category still exists. Whoever comes second notices the other one.
+const deleteUnlessNeeded = async (category, isNeeded) => {
+  await categoryRepository.deleteOwned(category.id, category.userId);
+  if (await isNeeded()) {
+    await categoryRepository.restore(category);
+    throw new ApiError(409, 'This category has just been used, so it was not deleted.');
+  }
+};
+
 export const deleteCategory = async (id, userId) => {
-  await getOwnCategory(id, userId);
+  const category = await getOwnCategory(id, userId);
 
   // Deleting it would leave these transactions without a category.
   const count = await transactionRepository.countByCategory(userId, id);
@@ -86,9 +97,12 @@ export const deleteCategory = async (id, userId) => {
     throw new ApiError(409, `${used} this category. Give them another category first.`);
   }
 
+  await deleteUnlessNeeded(
+    category,
+    async () => (await transactionRepository.countByCategory(userId, id)) > 0
+  );
   // A budget means nothing without its category.
   await budgetRepository.deleteByCategory(userId, id);
-  await categoryRepository.deleteOwned(id, userId);
 };
 
 // Adds the default categories to a new database. Existing defaults are left as they are.
@@ -155,18 +169,25 @@ export const deleteDefaultCategory = async (id) => {
   const category = await categoryRepository.findDefaultById(id);
   if (!category) throw new ApiError(404, 'Category not found');
 
-  const [[transactions], hasBudget, sameType] = await Promise.all([
-    transactionRepository.countByCategories([category._id]),
-    budgetRepository.existsForCategory(id),
-    categoryRepository.countDefaults(category.type),
-  ]);
-  if (transactions || hasBudget) {
+  const isUsed = async () => {
+    const [[transactions], budget] = await Promise.all([
+      transactionRepository.countByCategories([category._id]),
+      budgetRepository.existsForCategory(id),
+    ]);
+    return Boolean(transactions || budget);
+  };
+
+  if (await isUsed()) {
     throw new ApiError(409, 'Users have transactions or budgets in this category, so it must stay.');
   }
   // New users need something to choose from.
-  if (sameType === 1) {
+  if ((await categoryRepository.countDefaults(category.type)) === 1) {
     throw new ApiError(409, `Keep at least one default ${category.type} category.`);
   }
 
-  await categoryRepository.deleteOwned(id, null);
+  await deleteUnlessNeeded(
+    category,
+    async () =>
+      (await isUsed()) || (await categoryRepository.countDefaults(category.type)) === 0
+  );
 };

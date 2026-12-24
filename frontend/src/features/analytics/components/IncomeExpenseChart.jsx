@@ -44,7 +44,8 @@ const IncomeExpenseChart = ({ months }) => (
             fill={color}
             maxBarSize={24}
             radius={[4, 4, 0, 0]}
-            isAnimationActive={false}
+            isAnimationActive="auto"
+            animationDuration={700}
           />
         ))}
       </BarChart>

@@ -6,6 +6,7 @@ import { AuthContext } from './AuthContext.js';
 
 const SIGNED_OUT = { status: 'signedOut', user: null };
 
+// "notice" says why the user was logged out, when they did not do it themselves.
 // status: 'loading' | 'signedIn' | 'signedOut' | 'unavailable' (API could not confirm the login)
 const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(() =>
@@ -36,11 +37,14 @@ const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    setSessionExpiredHandler(endSession);
+    setSessionExpiredHandler(() => {
+      tokenStorage.clear();
+      setSession({ ...SIGNED_OUT, notice: 'Your session has ended. Please log in again.' });
+    });
     if (tokenStorage.get()) {
       reload();
     }
-  }, [endSession, reload]);
+  }, [reload]);
 
   const value = useMemo(
     () => ({
@@ -49,6 +53,11 @@ const AuthProvider = ({ children }) => {
       endSession,
       login: async (values) => startSession(await authService.login(values)),
       register: async (values) => startSession(await authService.register(values)),
+      updateProfile: async (values) => {
+        const user = await authService.updateProfile(values);
+        setSession({ status: 'signedIn', user });
+      },
+      changePassword: async (values) => startSession(await authService.changePassword(values)),
       logout: async () => {
         try {
           await authService.logout();

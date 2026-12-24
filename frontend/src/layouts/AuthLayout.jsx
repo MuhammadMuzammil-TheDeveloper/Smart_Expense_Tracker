@@ -3,19 +3,28 @@ import Logo from '../components/Logo.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 
 // The tall bar is a month's budget: most of it is safe, then the alert, then the limit.
+// It fills up in that order when the page opens.
 const BudgetColumn = () => (
   <div aria-hidden="true" className="flex h-full gap-5">
     <div className="flex w-24 flex-col gap-0.5 overflow-hidden rounded-2xl xl:w-32">
-      <div className="h-[20%] bg-[#d9503f]" />
-      <div className="h-[16%] bg-warn" />
-      <div className="flex-1 bg-[#4fb286]" />
+      {[
+        { className: 'h-[20%] bg-[#d9503f]', delay: 1150, duration: 450 },
+        { className: 'h-[16%] bg-warn', delay: 800, duration: 350 },
+        { className: 'flex-1 bg-[#4fb286]', delay: 0, duration: 800 },
+      ].map(({ className, delay, duration }) => (
+        <div
+          key={className}
+          className={`grow-y ${className}`}
+          style={{ '--i': 1, '--step': `${delay}ms`, animationDuration: `${duration}ms` }}
+        />
+      ))}
     </div>
     <div className="relative flex-1 text-white/85">
-      <p className="absolute top-[20%] -translate-y-1/2">
+      <p className="fade absolute top-[20%] -translate-y-1/2" style={{ '--delay': '1300ms' }}>
         <strong className="block text-2xl text-white">100%</strong>
         Your limit
       </p>
-      <p className="absolute top-[36%] -translate-y-1/2">
+      <p className="fade absolute top-[36%] -translate-y-1/2" style={{ '--delay': '900ms' }}>
         <strong className="block text-2xl text-white">80%</strong>
         First alert
       </p>
