@@ -15,6 +15,26 @@ Node.js 24, against a local MongoDB server and the production build of the front
 | Usability test with people | Manual | **Open, see below** |
 | Deployed version | Manual | **Open, see below** |
 
+## Tests of the 3D interface, 29 December 2026
+
+The backend did not change. The browser tests used the production build and a separate test database.
+
+| Check | Result |
+| --- | --- |
+| Frontend tests | 37 of 37 passed (9 files) |
+| Full user flow, Chrome 159 and Edge 159 | 43 of 43 checks passed in each |
+| Accessibility rules (axe) and sideways scrolling, 13 pages, 5 widths, light and dark | 0 problems, after one fix |
+| Less movement requested | Pictures stand still, 0 animations |
+| Browser without 3D | All names and amounts are shown as text |
+| Movement on a laptop with Intel Iris Xe graphics | 60 frames per second |
+| Overview with 1,000 transactions, 5 loads | Amounts after 0.75 to 1.5 s, 3D after 1.2 to 4.0 s, first load slowest |
+| Real phones, Firefox, Safari | **Not tested** |
+
+One frontend test ran into its time limit once, while two browsers and three test runs used the
+computer at the same time. It passed in every run on its own.
+
+## Earlier results
+
 The later audit, the corrected bugs and the tests of the new design are in
 [QA_AUDIT_REPORT.md](QA_AUDIT_REPORT.md).
 

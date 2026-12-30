@@ -29,11 +29,11 @@ const MonthStory = () => {
     <section
       ref={ref}
       aria-labelledby="story-heading"
-      className="brand-panel rounded-3xl px-5 py-10 sm:px-10 sm:py-14 lg:px-14"
+      className="brand-panel stand-up rounded-[2.5rem] px-5 py-10 sm:px-10 sm:py-14 lg:px-14"
     >
       <h2
         id="story-heading"
-        className="max-w-2xl text-3xl font-extrabold tracking-tight text-balance sm:text-4xl"
+        className="max-w-2xl text-3xl font-display font-extrabold tracking-tight text-balance sm:text-4xl"
       >
         A month, with an alert while it still helps
       </h2>
@@ -56,7 +56,7 @@ const MonthStory = () => {
               key={index}
               className={`flex-1 rounded-t-sm sm:rounded-t-md ${
                 isInView ? 'grow-y' : 'motion-safe:scale-y-0'
-              } ${percent >= FIRST_ALERT ? 'bg-warn' : 'bg-[#4fb286]'}`}
+              } ${percent >= FIRST_ALERT ? 'bg-warn' : 'bg-[#58a88a]'}`}
               style={{ height: toHeight(percent), '--i': index, '--step': '45ms' }}
             />
           ))}
@@ -67,11 +67,11 @@ const MonthStory = () => {
         {steps.map(({ day, text }) => (
           <li key={day}>
             <h3 className="text-xl font-bold">{day}</h3>
-            <p className="mt-1 text-white/85">{text}</p>
+            <p className="mt-1 text-white/90">{text}</p>
           </li>
         ))}
       </ol>
-      <p className="mt-8 text-sm text-white/75">An example month, not real data.</p>
+      <p className="mt-8 text-sm text-white/90">An example month, not real data.</p>
     </section>
   );
 };

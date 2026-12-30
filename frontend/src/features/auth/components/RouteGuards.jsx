@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
+import CoinLoader from '../../../components/CoinLoader.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 
 const SLOW_MS = 4000;
@@ -12,14 +13,11 @@ const CheckingSession = () => {
   }, []);
 
   return (
-    <p
-      role="status"
-      className="grid min-h-dvh place-content-center px-5 text-center text-lg text-muted"
-    >
-      {isSlow
-        ? 'The server is starting. This can take up to a minute.'
-        : 'Checking your login'}
-    </p>
+    <div className="grid min-h-dvh place-content-center px-5 text-center text-lg">
+      <CoinLoader>
+        {isSlow ? 'The server is starting. This can take up to a minute.' : 'Checking your login'}
+      </CoinLoader>
+    </div>
   );
 };
 

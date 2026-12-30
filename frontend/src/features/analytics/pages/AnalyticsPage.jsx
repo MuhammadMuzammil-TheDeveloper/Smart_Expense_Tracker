@@ -15,6 +15,7 @@ import BudgetOverview from '../../budgets/components/BudgetOverview.jsx';
 import { useBudgets } from '../../budgets/hooks/useBudgets.js';
 import TransactionSummary from '../../transactions/components/TransactionSummary.jsx';
 import CategoryShareChart from '../components/CategoryShareChart.jsx';
+import CategoryStacks from '../components/CategoryStacks.jsx';
 import ChartCard from '../components/ChartCard.jsx';
 import IncomeExpenseChart from '../components/IncomeExpenseChart.jsx';
 import SpendingTrendChart from '../components/SpendingTrendChart.jsx';
@@ -31,7 +32,9 @@ const Charts = ({ data }) => {
 
   return (
     <>
-      <TransactionSummary summary={summary} />
+      <TransactionSummary summary={summary}>
+        {categories.length > 0 && <CategoryStacks categories={categories} from={from} to={to} />}
+      </TransactionSummary>
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <SpendingTrendChart months={months} />
         <IncomeExpenseChart months={months} />

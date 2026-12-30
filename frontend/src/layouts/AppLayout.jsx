@@ -46,14 +46,14 @@ const NavList = ({ transitionName, onNavigate }) => {
       to={to}
       viewTransition
       onClick={onNavigate}
-      className="group relative flex h-12 items-center gap-3 rounded-xl px-3 font-bold text-white/80 transition-colors hover:bg-white/10 hover:text-white aria-[current=page]:text-[#0f3b3a]"
+      className="group relative flex h-12 items-center gap-3 rounded-xl px-3 font-bold text-white/90 transition-colors hover:bg-white/10 hover:text-white aria-[current=page]:text-brand"
     >
       {({ isActive }) => (
         <>
           {isActive && (
             <span
               aria-hidden="true"
-              className="absolute inset-0 rounded-xl bg-white"
+              className="absolute inset-0 rounded-xl bg-gold"
               style={{ viewTransitionName: transitionName }}
             />
           )}
@@ -76,7 +76,7 @@ const UserFooter = () => {
     <div className="mt-auto pt-8">
       <div className="border-t border-white/20 px-2 pt-5">
         <p className="truncate font-bold">{user.name}</p>
-        <p className="truncate text-sm text-white/75">{user.email}</p>
+        <p className="truncate text-sm text-white/90">{user.email}</p>
       </div>
       <div className="mt-3 flex items-center justify-between">
         <button
@@ -173,7 +173,7 @@ const MobileTabBar = () => (
   <nav
     aria-label="Main"
     style={{ viewTransitionName: 'tab-bar' }}
-    className="fixed inset-x-0 bottom-0 z-10 grid auto-cols-fr grid-flow-col border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-18px_rgb(9_48_46/0.4)] lg:hidden"
+    className="fixed inset-x-0 bottom-0 z-10 grid auto-cols-fr grid-flow-col border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-18px_rgb(15_18_28/0.4)] lg:hidden"
   >
     {mainItems.map(({ to, label, Icon }) => (
       <NavLink

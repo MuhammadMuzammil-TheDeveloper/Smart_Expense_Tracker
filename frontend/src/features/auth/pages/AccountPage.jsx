@@ -44,7 +44,7 @@ const AccountPage = () => {
         <div className="flex min-w-0 items-center gap-5">
           <span
             aria-hidden="true"
-            className="grid size-18 shrink-0 place-items-center rounded-full bg-white text-2xl font-extrabold text-[#0f3b3a]"
+            className="grid size-18 shrink-0 place-items-center rounded-full bg-white text-2xl font-extrabold text-brand"
           >
             {getInitials(user.name)}
           </span>
@@ -53,7 +53,7 @@ const AccountPage = () => {
         <dl className="flex flex-wrap gap-x-10 gap-y-4">
           {details.map(([label, value]) => (
             <div key={label}>
-              <dt className="text-sm text-white/80">{label}</dt>
+              <dt className="text-sm text-white/90">{label}</dt>
               <dd className="font-bold wrap-anywhere">{value}</dd>
             </div>
           ))}

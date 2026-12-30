@@ -15,7 +15,7 @@ const CategoryGrid = ({ categories, getDetail, onEdit, onDelete }) => (
     {categories.map((category, index) => (
       <li
         key={category.id}
-        className="enter flex min-h-20 items-center gap-3.5 rounded-2xl bg-surface py-3 pr-2 pl-4 shadow-card"
+        className="tilt enter relative flex min-h-20 items-center gap-3.5 rounded-2xl bg-surface py-3 pr-2 pl-4 shadow-card"
         style={{ '--i': index }}
       >
         <CategoryTile icon={category.icon} />

@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router';
+import CoinLoader from '../components/CoinLoader.jsx';
 import { RequireAuth, RequireGuest } from '../features/auth/components/RouteGuards.jsx';
 import AccountPage from '../features/auth/pages/AccountPage.jsx';
 import ForgotPasswordPage from '../features/auth/pages/ForgotPasswordPage.jsx';
@@ -74,7 +75,7 @@ export const router = createBrowserRouter([
               {
                 path: '/analytics',
                 element: (
-                  <Suspense fallback={<p role="status">Loading analytics</p>}>
+                  <Suspense fallback={<CoinLoader>Loading analytics</CoinLoader>}>
                     <AnalyticsPage />
                   </Suspense>
                 ),
@@ -85,7 +86,7 @@ export const router = createBrowserRouter([
               {
                 path: '/admin',
                 element: (
-                  <Suspense fallback={<p role="status">Loading the admin area</p>}>
+                  <Suspense fallback={<CoinLoader>Loading the admin area</CoinLoader>}>
                     <AdminLayout />
                   </Suspense>
                 ),

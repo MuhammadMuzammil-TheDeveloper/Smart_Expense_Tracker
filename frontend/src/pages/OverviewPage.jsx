@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import Message from '../components/Message.jsx';
 import Skeleton from '../components/Skeleton.jsx';
 import Toast from '../components/Toast.jsx';
+import CategoryStacks from '../features/analytics/components/CategoryStacks.jsx';
 import SpendingColumns from '../features/analytics/components/SpendingColumns.jsx';
 import { useAnalytics } from '../features/analytics/hooks/useAnalytics.js';
 import { useAuth } from '../features/auth/hooks/useAuth.js';
@@ -57,7 +58,7 @@ const SetupSteps = ({ hasTransactions, hasOwnCategory }) => {
   ];
 
   return (
-    <section aria-labelledby="setup-heading" className="rounded-2xl border-2 border-line p-6">
+    <section aria-labelledby="setup-heading" className="card">
       <h2 id="setup-heading" className="text-xl font-bold">
         Set up your tracker
       </h2>
@@ -115,6 +116,7 @@ const OverviewPage = () => {
   const budgets = useBudgets(currentMonth);
   const goals = useGoals();
   const history = useAnalytics(addMonths(currentMonth, 1 - HISTORY_MONTHS), currentMonth);
+  const spending = useAnalytics(currentMonth, currentMonth);
   const [isAdding, setIsAdding] = useState(false);
   const [toast, setToast] = useState('');
 
@@ -125,10 +127,11 @@ const OverviewPage = () => {
     budgets.reload();
     goals.reload();
     history.reload();
+    spending.reload();
   };
 
-  const error = month.error || recent.error || budgets.error || goals.error || history.error;
-  const isReady = month.data && recent.data && budgets.data && goals.data && history.data;
+  const error = month.error || recent.error || budgets.error || goals.error || history.error || spending.error;
+  const isReady = [month, recent, budgets, goals, history, spending].every(({ data }) => data);
   const hasTransactions = recent.data?.pagination.total > 0;
   // One month alone has nothing to be compared with.
   const hasHistory = history.data?.months.slice(0, -1).some(({ expense }) => expense > 0);
@@ -175,13 +178,16 @@ const OverviewPage = () => {
               Download report
             </Link>
           </div>
-          <div className={`mt-3 grid gap-6 ${hasHistory ? 'xl:grid-cols-[3fr_2fr]' : ''}`}>
-            <TransactionSummary summary={month.data.summary} />
-            {hasHistory && (
-              <div className="enter grid" style={{ '--i': 1 }}>
-                <SpendingColumns months={history.data.months} />
-              </div>
-            )}
+          <div className="mt-3">
+            <TransactionSummary summary={month.data.summary}>
+              {spending.data.categories.length > 0 && (
+                <CategoryStacks
+                  categories={spending.data.categories}
+                  from={currentMonth}
+                  to={currentMonth}
+                />
+              )}
+            </TransactionSummary>
           </div>
           <div className="mt-6 grid items-start gap-6 xl:grid-cols-2">
             <div className="enter grid gap-6" style={{ '--i': 2 }}>
@@ -189,6 +195,7 @@ const OverviewPage = () => {
                 <SetupSteps hasTransactions={hasTransactions} hasOwnCategory={hasOwnCategory} />
               )}
               <BudgetOverview budgets={budgets.data.budgets} />
+              {hasHistory && <SpendingColumns months={history.data.months} />}
             </div>
             <div className="enter grid gap-6" style={{ '--i': 3 }}>
               <RecentTransactions transactions={recent.data.transactions} />

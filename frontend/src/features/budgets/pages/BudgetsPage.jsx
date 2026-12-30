@@ -2,6 +2,7 @@ import { Copy, Gauge, Plus } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import EmptyState from '../../../components/EmptyState.jsx';
+import JarShelf from '../../../components/JarShelf.jsx';
 import Message from '../../../components/Message.jsx';
 import MonthPicker from '../../../components/MonthPicker.jsx';
 import Skeleton from '../../../components/Skeleton.jsx';
@@ -16,7 +17,7 @@ import { copyPreviousMonth } from '../services/budgetService.js';
 
 const VALID_MONTH = /^20\d{2}-(0[1-9]|1[0-2])$/;
 
-const BudgetSummary = ({ summary: { limitAmount, spent, remaining } }) => (
+const BudgetSummary = ({ summary: { limitAmount, spent, remaining }, budgets }) => (
   <SummaryPanel
     items={[
       {
@@ -26,7 +27,16 @@ const BudgetSummary = ({ summary: { limitAmount, spent, remaining } }) => (
       { label: 'Budgeted', value: limitAmount },
       { label: 'Spent', value: spent },
     ]}
-  />
+  >
+    <JarShelf
+      jars={budgets.map(({ id, category, percentUsed, status }) => ({
+        id,
+        name: category?.name ?? 'Deleted category',
+        percent: percentUsed,
+        status,
+      }))}
+    />
+  </SummaryPanel>
 );
 
 const BudgetsPage = () => {
@@ -123,7 +133,7 @@ const BudgetsPage = () => {
       {data?.budgets.length > 0 && (
         <>
           <div className="mt-5">
-            <BudgetSummary summary={data.summary} />
+            <BudgetSummary summary={data.summary} budgets={data.budgets} />
           </div>
           <ul className="mt-5 grid gap-5 xl:grid-cols-2">
             {data.budgets.map((budget, index) => (

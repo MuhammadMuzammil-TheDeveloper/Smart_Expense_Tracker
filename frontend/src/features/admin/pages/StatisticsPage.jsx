@@ -23,8 +23,8 @@ const StatisticsPage = () => {
     <div className="mt-8 grid gap-6">
       <dl className="brand-panel enter grid grid-cols-2 gap-x-6 gap-y-5 rounded-3xl p-6 shadow-card sm:grid-cols-[1.4fr_1fr_1fr_1fr] sm:items-end sm:p-7">
         <div className="col-span-2 sm:col-span-1">
-          <dt className="text-white/80">Users</dt>
-          <dd className="mt-0.5 text-5xl font-extrabold tracking-tight">
+          <dt className="text-white/90">Users</dt>
+          <dd className="mt-0.5 text-5xl font-display font-extrabold tracking-tight">
             <AnimatedNumber value={users.total} format={formatCount} />
           </dd>
         </div>
@@ -34,7 +34,7 @@ const StatisticsPage = () => {
           ['Blocked', users.blocked],
         ].map(([label, count]) => (
           <div key={label}>
-            <dt className="text-white/80">{label}</dt>
+            <dt className="text-white/90">{label}</dt>
             <dd className="mt-0.5 text-xl font-bold"><AnimatedNumber value={count} format={formatCount} /></dd>
           </div>
         ))}

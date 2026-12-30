@@ -2,6 +2,7 @@ import { Plus, Target } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import Confetti from '../../../components/Confetti.jsx';
 import EmptyState from '../../../components/EmptyState.jsx';
+import JarShelf from '../../../components/JarShelf.jsx';
 import Message from '../../../components/Message.jsx';
 import Skeleton from '../../../components/Skeleton.jsx';
 import SummaryPanel from '../../../components/SummaryPanel.jsx';
@@ -12,14 +13,23 @@ import GoalCard from '../components/GoalCard.jsx';
 import GoalFormDialog from '../components/GoalFormDialog.jsx';
 import { useGoals } from '../hooks/useGoals.js';
 
-const GoalSummary = ({ summary: { monthlySaving, savedAmount, remaining } }) => (
+const GoalSummary = ({ summary: { monthlySaving, savedAmount, remaining }, goals }) => (
   <SummaryPanel
     items={[
       { label: 'To save each month', value: monthlySaving },
       { label: 'Saved', value: savedAmount },
       { label: 'Left to save', value: remaining },
     ]}
-  />
+  >
+    <JarShelf
+      jars={goals.map(({ id, title, percentSaved }) => ({
+        id,
+        name: title,
+        percent: Math.min(percentSaved, 100),
+        status: 'goal',
+      }))}
+    />
+  </SummaryPanel>
 );
 
 const GoalsPage = () => {
@@ -74,7 +84,7 @@ const GoalsPage = () => {
       {data?.goals.length > 0 && (
         <>
           <div className="mt-8">
-            <GoalSummary summary={data.summary} />
+            <GoalSummary summary={data.summary} goals={data.goals} />
           </div>
           <ul className="mt-5 grid gap-5 xl:grid-cols-2">
             {data.goals.map((goal, index) => (

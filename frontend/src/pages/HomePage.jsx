@@ -62,9 +62,9 @@ const HomePage = () => {
 
   return (
     <>
-      <section className="grid items-center gap-12 pt-8 pb-20 sm:pt-14 lg:grid-cols-2 lg:gap-16 lg:pb-28">
-        <div className="enter">
-          <h1 className="text-5xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl xl:text-7xl">
+      <section className="grid items-start gap-12 pt-8 pb-20 sm:pt-14 lg:grid-cols-2 lg:gap-16 lg:pb-28">
+        <div className="enter lg:pt-20">
+          <h1 className="text-5xl leading-[1.02] font-display font-extrabold tracking-tight text-balance sm:text-6xl xl:text-7xl">
             Know you are near the limit before you cross it
           </h1>
           <p className="mt-6 max-w-lg text-lg text-muted">
@@ -96,10 +96,10 @@ const HomePage = () => {
       <MonthStory />
 
       <section className="pt-20">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">What you can do</h2>
-        <ul className="mt-9 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+        <h2 className="text-3xl font-display font-extrabold tracking-tight sm:text-4xl">What you can do</h2>
+        <ul className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ Icon, hue, title, description }) => (
-            <li key={title} className="flex gap-4">
+            <li key={title} className="card stand-up flex gap-4">
               <span
                 style={{ '--hue': hue }}
                 className="category-tile grid size-12 shrink-0 place-items-center rounded-xl"

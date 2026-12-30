@@ -6,28 +6,35 @@
 */
 @theme {
   --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
+  /* Headings and large amounts */
+  --font-display: 'Gabarito', 'Schibsted Grotesk', system-ui, sans-serif;
 
-  --color-page: #eff5f2;
+  --color-page: #eef0f3;
   --color-surface: #ffffff;
-  --color-ink: #0f2f2e;
-  --color-muted: #4a6461;
-  --color-line: #cfded8;
-  --color-tint: #d8ede3;
+  --color-ink: #171b26;
+  --color-muted: #565d6b;
+  --color-line: #d3d7df;
+  --color-tint: #e4e7ed;
 
-  --color-primary: #0f3b3a;
+  --color-primary: #232a3a;
   --color-on-primary: #ffffff;
-  /* Large dark panels: sidebar, login artwork, savings panel */
-  --color-brand: #0f3b3a;
-  --color-brand-light: #1d5f58;
+  /* The visible lower edge of buttons and cards, which makes them look solid */
+  --color-primary-edge: #0b0e15;
+  --color-edge: #cfd4dd;
+  /* Large panels: sidebar, login artwork, totals with a 3D picture */
+  --color-brand: #151923;
+  --color-brand-light: #414b60;
+  /* Champagne gold, only on the large panels: the active link and the bar below the totals */
+  --color-gold: #dfc180;
 
   /* Amounts of income in lists. Darker than the chart colour, so small text is easy to read. */
-  --color-income-text: #1f62b3;
+  --color-income-text: #13606d;
 
-  --color-safe: #2c9d74;
-  --color-warn: #f0b429;
-  --color-over: #c0392b;
+  --color-safe: #2b8a68;
+  --color-warn: #d98f2f;
+  --color-over: #a83232;
 
-  --shadow-card: 0 1px 2px rgb(9 48 46 / 0.06), 0 14px 32px -20px rgb(9 48 46 / 0.3);
+  --shadow-card: 0 6px 0 var(--color-edge), 0 24px 40px -22px rgb(15 18 28 / 0.4);
   /* Starts fast and settles gently. Used by all movement. */
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -37,48 +44,56 @@
   "static" keeps them in the CSS, because charts use them as var(--color-...).
 */
 @theme static {
-  --color-income: #2a78d6;
-  --color-expense: #c2408a;
-  --color-slice-1: #2a78d6;
-  --color-slice-2: #eb6834;
-  --color-slice-3: #4a3aa7;
-  --color-slice-4: #c2408a;
-  --color-slice-other: #8fa39f;
+  --color-income: #1c7c8c;
+  --color-expense: #a87b1e;
+  --color-slice-1: #a87b1e;
+  --color-slice-2: #1c7c8c;
+  --color-slice-3: #a13d52;
+  --color-slice-4: #5a62a8;
+  --color-slice-other: #8b919e;
 }
 
 /* Dark mode has its own steps instead of inverted light ones. */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-page: #0a1c1c;
-  --color-surface: #122a29;
-  --color-ink: #e8f3ee;
-  --color-muted: #a2bab4;
-  --color-line: #284845;
-  --color-tint: #1d443e;
+  --color-page: #0b0d12;
+  --color-surface: #161a23;
+  --color-ink: #f1f2f5;
+  --color-muted: #a4aab8;
+  --color-line: #333a49;
+  --color-tint: #272d3a;
 
-  --color-primary: #74d6ab;
-  --color-on-primary: #08201f;
-  --color-brand: #12393a;
-  --color-brand-light: #1b5550;
+  --color-primary: #dfc180;
+  --color-on-primary: #1a1508;
+  --color-primary-edge: #8f7136;
+  --color-edge: #07080c;
+  --color-brand: #171b26;
+  --color-brand-light: #3a4357;
 
-  --color-income-text: #84b6f6;
+  --color-income-text: #7cc4cf;
 
-  --color-safe: #4fc493;
-  --color-over: #f0806d;
+  --color-safe: #58b894;
+  --color-over: #e0746a;
 
-  --color-income: #3987e5;
-  --color-expense: #d55181;
-  --color-slice-1: #3987e5;
-  --color-slice-2: #d95926;
-  --color-slice-3: #9085e9;
-  --color-slice-4: #d55181;
-  --color-slice-other: #6f8a85;
+  --color-income: #2a8f9c;
+  --color-expense: #c0943a;
+  --color-slice-1: #c0943a;
+  --color-slice-2: #2a8f9c;
+  --color-slice-3: #c25a6c;
+  --color-slice-4: #7f86cc;
+  --color-slice-other: #7d8494;
 }
 
 @layer base {
   body {
     @apply bg-page font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
   }
 
   :focus-visible {
@@ -92,11 +107,11 @@
   }
 
   .button-primary {
-    @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-6 font-bold text-on-primary shadow-[0_8px_20px_-8px_var(--color-primary)] transition duration-200 ease-settle hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-10px_var(--color-primary)] active:translate-y-0 active:scale-97 disabled:pointer-events-none disabled:opacity-60;
+    @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-6 font-bold text-on-primary shadow-[0_6px_0_var(--color-primary-edge)] transition duration-150 ease-settle hover:-translate-y-0.5 hover:shadow-[0_8px_0_var(--color-primary-edge)] active:translate-y-1.5 active:shadow-[0_0_0_var(--color-primary-edge)] disabled:pointer-events-none disabled:opacity-60;
   }
 
   .button-secondary {
-    @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-line px-6 font-bold transition duration-200 ease-settle hover:border-muted hover:bg-surface active:scale-97 disabled:pointer-events-none disabled:opacity-60;
+    @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-surface px-6 font-bold shadow-[inset_0_0_0_2px_var(--color-line),0_5px_0_var(--color-line)] transition duration-150 ease-settle hover:-translate-y-0.5 hover:shadow-[inset_0_0_0_2px_var(--color-line),0_7px_0_var(--color-line)] active:translate-y-1.25 active:shadow-[inset_0_0_0_2px_var(--color-line),0_0_0_var(--color-line)] disabled:pointer-events-none disabled:opacity-60;
   }
 
   .icon-button {
@@ -108,18 +123,77 @@
   }
 
   .card {
-    @apply min-w-0 rounded-2xl bg-surface p-5 shadow-card sm:p-7;
+    @apply relative min-w-0 rounded-3xl bg-surface p-5 shadow-card sm:p-7;
+  }
+
+  /* While the pointer is over it, a card leans towards it. See usePointerTilt.js. */
+  .card,
+  .tilt {
+    transition: transform 260ms var(--ease-settle);
+  }
+  [data-tilted]::after {
+    @apply pointer-events-none absolute inset-0;
+    content: '';
+    border-radius: inherit;
+    background: radial-gradient(
+      26rem circle at var(--light-x) var(--light-y),
+      rgb(255 255 255 / 0.13),
+      transparent 65%
+    );
+  }
+
+  /* A coin that turns while something loads */
+  .coin {
+    @apply grid size-14 place-items-center rounded-full font-display text-xl font-extrabold;
+    background: radial-gradient(circle at 35% 28%, #f6e6bd, #d9b668 55%, #a37c33);
+    color: #4f390e;
+    box-shadow:
+      inset 0 0 0 4px #bd9345,
+      0 5px 0 #7c5d25;
+  }
+
+  /*
+    A 3D picture and its labels. The labels are placed by the picture (createStage.js). Without
+    3D they are a row, so nothing is lost.
+  */
+  .scene {
+    @apply relative;
+  }
+  .scene-stage {
+    @apply relative w-full;
+  }
+  .scene-canvas {
+    @apply absolute inset-0 size-full cursor-grab active:cursor-grabbing;
+    /* Swiping up and down still scrolls the page. */
+    touch-action: pan-y;
+    /* Falling coins appear softly at the upper edge. */
+    mask-image: linear-gradient(transparent, #000 14%);
+  }
+  .scene-labels {
+    @apply flex flex-wrap gap-x-6 gap-y-3;
+  }
+  .scene[data-state='failed'] .scene-labels {
+    @apply pt-6;
+  }
+  .scene:not([data-state='failed']) .scene-labels {
+    @apply pointer-events-none absolute inset-0;
+  }
+  .scene:not([data-state='failed']) .scene-labels > li {
+    @apply pointer-events-auto absolute top-0 left-0;
+  }
+  .scene[data-state='loading'] .scene-labels {
+    @apply opacity-0;
   }
 
   /* The coloured tile behind a category icon. --hue comes from categoryIcons.js. */
   .category-tile {
-    background: oklch(93% 0.045 var(--hue));
-    color: oklch(38% 0.095 var(--hue));
+    background: oklch(93% 0.02 var(--hue));
+    color: oklch(38% 0.055 var(--hue));
   }
 
   :root[data-theme='dark'] .category-tile {
-    background: oklch(33% 0.055 var(--hue));
-    color: oklch(88% 0.075 var(--hue));
+    background: oklch(32% 0.028 var(--hue));
+    color: oklch(87% 0.045 var(--hue));
   }
 
   .skeleton {
@@ -129,7 +203,7 @@
   /* Anything placed on a brand panel */
   .brand-panel {
     @apply text-white;
-    background: radial-gradient(120% 140% at 100% 0%, var(--color-brand-light), transparent 60%)
+    background: radial-gradient(120% 140% at 100% 0%, var(--color-brand-light), transparent 62%)
       var(--color-brand);
 
     :focus-visible {
@@ -138,8 +212,8 @@
   }
 
   .dialog::backdrop {
-    background: rgb(4 20 20 / 0.6);
-    backdrop-filter: blur(3px);
+    background: rgb(8 10 15 / 0.66);
+    backdrop-filter: blur(4px);
   }
 }
 
@@ -149,10 +223,38 @@
 */
 @media (prefers-reduced-motion: no-preference) {
   @layer components {
-    /* A part of the page arrives. */
+    /* A part of the page swings up into place. */
     .enter {
-      animation: enter 480ms var(--ease-settle) backwards;
-      animation-delay: calc(min(var(--i, 0), 12) * 50ms);
+      transform-origin: 50% 100%;
+      animation: swing-in 620ms var(--ease-settle) backwards;
+      animation-delay: calc(min(var(--i, 0), 12) * 60ms);
+    }
+
+    .coin {
+      animation: turn 1.5s linear infinite;
+    }
+
+    .scene-canvas {
+      animation: fade 400ms ease-out;
+    }
+    .scene-labels {
+      transition: opacity 500ms ease-out;
+    }
+
+    /* The icon of a row or card turns once when the pointer arrives. */
+    :is(li, a, .card):hover > .category-tile,
+    :is(li, .card):hover > div > .category-tile {
+      animation: turn 700ms var(--ease-settle);
+    }
+
+    /* Parts of the home page stand up while they are scrolled into view. */
+    @supports (animation-timeline: view()) {
+      .stand-up {
+        transform-origin: 50% 100%;
+        animation: stand-up linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 42%;
+      }
     }
 
     /* A bar fills from its left end, a column from its foot. */
@@ -193,7 +295,7 @@
     }
 
     .dialog[open] {
-      animation: dialog-in 320ms var(--ease-settle);
+      animation: dialog-in 460ms var(--ease-settle);
     }
     .dialog[open]::backdrop {
       animation: fade 220ms ease-out;
@@ -225,11 +327,14 @@
   ::view-transition {
     pointer-events: none;
   }
+  /* Pages turn like the sides of a box. The middle of the screen is the axis. */
   ::view-transition-old(page) {
-    animation: fade 120ms ease-in reverse forwards;
+    transform-origin: 50% 45vh;
+    animation: page-out 200ms ease-in forwards;
   }
   ::view-transition-new(page) {
-    animation: enter 300ms var(--ease-settle);
+    transform-origin: 50% 45vh;
+    animation: page-in 480ms 120ms var(--ease-settle) backwards;
   }
   ::view-transition-group(active-item) {
     animation-duration: 320ms;
@@ -253,10 +358,32 @@
   }
 }
 
-@keyframes enter {
+@keyframes swing-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: perspective(1000px) translateY(46px) rotateX(-32deg) scale(0.96);
+  }
+}
+@keyframes stand-up {
+  from {
+    transform: perspective(1200px) rotateX(38deg) scale(0.9);
+  }
+}
+@keyframes turn {
+  to {
+    transform: perspective(400px) rotateY(360deg);
+  }
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: perspective(1600px) translateX(-9%) rotateY(28deg);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: perspective(1600px) translateX(14%) rotateY(-38deg);
   }
 }
 @keyframes grow-x {
@@ -306,7 +433,7 @@
 @keyframes dialog-in {
   from {
     opacity: 0;
-    transform: translateY(20px) scale(0.96);
+    transform: perspective(1100px) translateY(60px) rotateX(-38deg) scale(0.92);
   }
 }
 @keyframes sheet-up {
@@ -334,7 +461,7 @@
   }
   to {
     opacity: 0;
-    transform: translate(var(--x), var(--y)) rotate(var(--turn));
+    transform: translate(var(--x), var(--y)) rotate3d(1, 0.6, 0.4, var(--turn));
   }
 }
 @keyframes reveal {

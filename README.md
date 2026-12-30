@@ -305,6 +305,7 @@ All endpoints need a token.
 - `categories` has the expense categories, largest first, with `amount`, `count` and `percent`
   (the share of all spending).
 - The charts are drawn with Recharts. That library loads only when the analytics page is opened.
+- Above them, the spending stands as 3D coins, one stack per category. See [3D pictures](#3d-pictures).
 
 ## Reports
 
@@ -458,6 +459,23 @@ own `components`, `hooks`, `pages` and `services`. Code used by several features
 Colours are defined once in `frontend/src/index.css`, for light and dark mode. Use their names
 (`bg-surface`, `text-muted`) instead of fixed colours, so both modes keep working. Green, amber and red are
 reserved for the state of a budget. The amounts in the home page example are not stored anywhere.
+
+### 3D pictures
+
+The coin jars and coin stacks are real 3D, drawn with `three` (MIT licence) in `frontend/src/three`.
+`components/Scene3D.jsx` puts them on a page. The library loads when the first picture comes into view.
+
+| Picture | Shows |
+| --- | --- |
+| Coin stacks on the overview and analytics pages | Spending per category, the highest stack is the largest |
+| Jars on the budgets page | Percentage used, with rings at 80% and 100% |
+| Jars on the savings goals page | Percentage saved |
+| Jar on the transactions and reports pages | Share of the income that is spent |
+| Jars on the home and login pages | Example amounts, not real data |
+
+- Drag a picture to turn it. Click a jar or stack and its coins jump.
+- The names and amounts are normal text, so screen readers and browsers without WebGL 2 show them too.
+- Pictures pause when they are out of view, and stand still when the device asks for less movement.
 
 ### Adding a module later
 

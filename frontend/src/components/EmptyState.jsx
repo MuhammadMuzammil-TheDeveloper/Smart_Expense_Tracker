@@ -1,13 +1,18 @@
-// Shown where a list would be. "children" say what to do next.
+import Scene3D from './Scene3D.jsx';
+
+const EMPTY_JAR = [{ percent: 0, status: 'goal' }];
+
+// Shown where a list would be: an empty jar. "children" say what to do next.
 const EmptyState = ({ Icon, title, children }) => (
-  <div className="enter flex flex-col items-start gap-5 rounded-3xl border-2 border-dashed border-line px-6 py-9 sm:flex-row sm:px-9">
-    <span className="pop grid size-14 shrink-0 place-items-center rounded-2xl bg-tint">
-      <Icon aria-hidden="true" className="size-7" />
-    </span>
+  <div className="enter grid items-center gap-x-8 rounded-4xl bg-surface p-6 shadow-card sm:grid-cols-[1fr_13rem] sm:px-9">
     <div>
-      <p className="text-xl font-bold">{title}</p>
-      <div className="mt-1 max-w-prose text-muted">{children}</div>
+      <p className="flex items-center gap-3 font-display text-2xl font-bold">
+        <Icon aria-hidden="true" className="size-7 shrink-0" />
+        {title}
+      </p>
+      <div className="mt-2 max-w-prose text-muted">{children}</div>
     </div>
+    <Scene3D name="jars" data={EMPTY_JAR} className="h-52" />
   </div>
 );
 
