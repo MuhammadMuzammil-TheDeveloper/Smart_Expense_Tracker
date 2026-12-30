@@ -1,5 +1,7 @@
 import dns from 'node:dns';
+import { once } from 'node:events';
 import mongoose from 'mongoose';
+import { ensureDefaultCategories } from '../services/category.service.js';
 import { env } from './env.js';
 
 // Turns driver errors into advice. The raw error is not shown because it can reveal connection details.
@@ -38,6 +40,26 @@ export const connectDatabase = async () => {
   // Report later drops and recoveries. Mongoose reconnects by itself.
   mongoose.connection.on('disconnected', () => console.warn('MongoDB disconnected'));
   mongoose.connection.on('reconnected', () => console.log('MongoDB reconnected'));
+};
+
+let preparation;
+
+// Connects once and adds the default categories, no matter how many requests ask for it.
+export const prepareDatabase = () => {
+  preparation ??= connectDatabase()
+    .then(ensureDefaultCategories)
+    .catch((error) => {
+      // The next request may try again.
+      preparation = undefined;
+      throw error;
+    });
+  return preparation;
+};
+
+// After a pause of the host the connection can be away for a moment. Mongoose restores it.
+export const waitForConnection = async () => {
+  if (mongoose.connection.readyState === mongoose.ConnectionStates.connected) return;
+  await once(mongoose.connection, 'connected', { signal: AbortSignal.timeout(5000) });
 };
 
 export const disconnectDatabase = () => {

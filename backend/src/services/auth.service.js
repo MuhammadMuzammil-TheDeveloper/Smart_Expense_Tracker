@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions';
 import bcrypt from 'bcrypt';
 import { env } from '../config/env.js';
 import * as userRepository from '../repositories/user.repository.js';
@@ -99,6 +100,11 @@ export const changePassword = async ({ id, email }, { currentPassword, newPasswo
 };
 
 export const requestPasswordReset = async ({ email }) => {
+  // The same answer for every address, so it does not reveal which accounts exist.
+  if (env.isProduction && !env.smtp) {
+    throw new ApiError(503, 'Password reset by email is not available yet.');
+  }
+
   const token = createResetToken();
   const user = await userRepository.saveResetToken(email, {
     resetTokenHash: hashResetToken(token),
@@ -111,12 +117,14 @@ export const requestPasswordReset = async ({ email }) => {
   const resetUrl = `${env.clientUrl}/reset-password#token=${token}`;
 
   // Not awaited: a slower answer would reveal that the account exists.
-  sendPasswordResetEmail({
+  const sending = sendPasswordResetEmail({
     name: user.name,
     email: user.email,
     resetUrl,
     validMinutes: RESET_TOKEN_MINUTES,
   }).catch((error) => console.error('Password reset email could not be sent:', error.message));
+  // Vercel would otherwise stop the app as soon as the answer is sent.
+  waitUntil(sending);
 };
 
 export const resetPassword = async ({ token, password }) => {

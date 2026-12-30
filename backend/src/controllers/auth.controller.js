@@ -41,6 +41,6 @@ export const forgotPassword = async (req, res) => {
 export const resetPassword = async (req, res) => {
   const { email } = await authService.resetPassword(req.body);
   // Wrong guesses of a stranger must not keep the owner out after a reset.
-  accountLimiter.resetKey(email);
+  await accountLimiter.resetKey(email);
   sendSuccess(res, { message: 'Password changed. Please log in with your new password.' });
 };

@@ -42,7 +42,12 @@ const requiredWithSmtp = Joi.string()
   .when('SMTP_HOST', { is: Joi.exist(), then: Joi.required() });
 
 const envSchema = Joi.object({
-  PORT: Joi.number().port().required(),
+  // Set by Vercel itself, which also chooses the port.
+  VERCEL: Joi.string().empty(''),
+  PORT: Joi.number()
+    .port()
+    .empty('')
+    .when('VERCEL', { not: Joi.exist(), then: Joi.required() }),
   NODE_ENV: Joi.string().valid('development', 'test', 'production').required(),
   MONGODB_URI: Joi.string().trim().required().custom(validateMongoUri),
   // Only needed when Node.js cannot read the DNS settings of the computer.
@@ -62,10 +67,9 @@ const envSchema = Joi.object({
     .default('1d')
     .messages({ 'string.pattern.base': 'JWT_EXPIRES_IN must look like 30m, 12h or 1d' }),
 
-  // Email is optional in development, but once SMTP_HOST is set the rest is needed too.
-  SMTP_HOST: Joi.string()
-    .empty('')
-    .when('NODE_ENV', { is: 'production', then: Joi.required() }),
+  // Without an email account the app runs, but nobody can reset a forgotten password. Once
+  // SMTP_HOST is set, the rest is needed too.
+  SMTP_HOST: Joi.string().empty(''),
   SMTP_PORT: Joi.number().port().empty('').default(587),
   SMTP_USER: requiredWithSmtp,
   SMTP_PASS: requiredWithSmtp,
@@ -87,10 +91,16 @@ if (error) {
   process.exit(1);
 }
 
+if (value.NODE_ENV === 'production' && !value.SMTP_HOST) {
+  console.warn('SMTP_HOST is not set, so passwords cannot be reset by email.');
+}
+
 export const env = Object.freeze({
   port: value.PORT,
   nodeEnv: value.NODE_ENV,
   isProduction: value.NODE_ENV === 'production',
+  // The host starts the app only when a request arrives, and may run several copies of it.
+  isServerless: Boolean(value.VERCEL),
   mongodbUri: value.MONGODB_URI,
   // undefined means "use the DNS settings of the computer"
   dnsServers: value.DNS_SERVERS,

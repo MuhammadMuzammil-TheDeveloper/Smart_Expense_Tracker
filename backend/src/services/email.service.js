@@ -12,7 +12,7 @@ const transporter = env.smtp
   : null;
 
 export const sendPasswordResetEmail = async ({ name, email, resetUrl, validMinutes }) => {
-  // Development without an email account. env.js makes SMTP mandatory in production.
+  // Development without an email account. In production auth.service.js stops before this.
   if (!transporter) {
     console.log(`Password reset link for ${email} (SMTP is not configured):\n${resetUrl}`);
     return;

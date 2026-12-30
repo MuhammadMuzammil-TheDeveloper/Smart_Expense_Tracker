@@ -19,6 +19,16 @@ test('starts with valid values', () => {
   expect(load({ DNS_SERVERS: '8.8.8.8, 1.1.1.1' }).status).toBe(0);
 });
 
+test('needs no port on Vercel', () => {
+  expect(load({ VERCEL: '1', PORT: '' }).status).toBe(0);
+});
+
+test('warns when production has no email account', () => {
+  const { status, stderr } = load({ NODE_ENV: 'production' });
+  expect(status).toBe(0);
+  expect(stderr).toContain('SMTP_HOST');
+});
+
 test.each([
   ['a missing port', { PORT: '' }, 'PORT'],
   ['a port that is no number', { PORT: 'abc' }, 'PORT'],
@@ -30,7 +40,6 @@ test.each([
   ['a DNS server that is no address', { DNS_SERVERS: '8.8.8.8, google' }, 'DNS_SERVERS'],
   ['a wrong client URL', { CLIENT_URL: 'localhost' }, 'CLIENT_URL'],
   ['half an email account', { SMTP_HOST: 'smtp.example.com' }, 'SMTP_USER'],
-  ['production without email', { NODE_ENV: 'production' }, 'SMTP_HOST'],
 ])('stops on %s', (name, changes, hint) => {
   const { status, stderr } = load(changes);
   expect(status).toBe(1);

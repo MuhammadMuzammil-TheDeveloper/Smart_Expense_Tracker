@@ -3,10 +3,9 @@ import PDFDocument from 'pdfkit';
 import { drawText, getTextHeight, replaceMissingCharacters } from '../utils/pdfText.js';
 
 // The fonts built into PDF have only Latin letters. Vazirmatn also has all Urdu letters.
-const getFontPath = (name) =>
-  fileURLToPath(new URL(`../../assets/fonts/${name}.ttf`, import.meta.url));
-const REGULAR = getFontPath('Vazirmatn-Regular');
-const BOLD = getFontPath('Vazirmatn-Bold');
+// Vercel copies only files whose whole path is written out like this.
+const REGULAR = fileURLToPath(new URL('../../assets/fonts/Vazirmatn-Regular.ttf', import.meta.url));
+const BOLD = fileURLToPath(new URL('../../assets/fonts/Vazirmatn-Bold.ttf', import.meta.url));
 
 const COLORS = {
   brand: '#0f3b3a',

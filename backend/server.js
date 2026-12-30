@@ -1,13 +1,11 @@
 import app from './src/app.js';
-import { connectDatabase, disconnectDatabase } from './src/config/database.js';
+import { disconnectDatabase, prepareDatabase } from './src/config/database.js';
 import { env } from './src/config/env.js';
-import { ensureDefaultCategories } from './src/services/category.service.js';
 
-// Entry point: prepare the database first, then start accepting requests.
+// Entry point on a computer or a normal server. Vercel uses src/app.js instead. Prepare the database first, then start accepting requests.
 const startServer = async () => {
   try {
-    await connectDatabase();
-    await ensureDefaultCategories();
+    await prepareDatabase();
   } catch (error) {
     console.error(error.message);
     process.exit(1);
