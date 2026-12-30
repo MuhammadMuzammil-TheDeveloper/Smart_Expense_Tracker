@@ -383,15 +383,18 @@ long random password, and rights for this one database only.
 
 | Variable | Value |
 | --- | --- |
+| `NODE_ENV` | `production` |
 | `MONGODB_URI` | The Atlas URI |
 | `JWT_SECRET` | A new random value, not the one of your computer |
 | `CLIENT_URL` | Address of the frontend, for example `https://your-app.vercel.app` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | Optional. Without them passwords cannot be reset by email. Port 587 works. |
 
-Open `https://smart-expense-tracker-api.vercel.app/api/health`: it must say "API is healthy".
+Vercel may add a word to the address when the name is taken, so copy the real one from **Settings >
+Domains**. Here it is `smart-expense-tracker-api-coral.vercel.app`; the address without `-coral` belongs to
+somebody else. Open `https://smart-expense-tracker-api-coral.vercel.app/api/health`: it must say "API is healthy".
 
 **3. Frontend.** Add a second project from the same repository with **Root Directory** `frontend` and the
-variable `VITE_API_BASE_URL` = `https://smart-expense-tracker-api.vercel.app/api`. If the backend got
+variable `VITE_API_BASE_URL` = `https://smart-expense-tracker-api-coral.vercel.app/api`. If the backend got
 another address, change it in `connect-src` in `frontend/vercel.json` too, otherwise the browser blocks it.
 
 **4. Check it.** Register, add a transaction, download a PDF, and reload the page on `/analytics`.
